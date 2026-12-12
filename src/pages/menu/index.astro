@@ -4,6 +4,7 @@ import Header from '../../components/Header.astro';
 import Scripts from '../../components/Scripts.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { Icon } from 'astro-icon/components';
+import { MENU, formatPrezzo } from '../../data/menu';
 ---
 
 <Layout 
@@ -39,381 +40,30 @@ import { Icon } from 'astro-icon/components';
 		<section class="menu-grid">
 			<div class="container">
 				<div class="menu-columns">
-					<div class="menu-column">
-				<div class="category-card">
-					<h2 class="category-title">
-						<Icon name="mdi:coffee-outline" />
-						Caffetteria
-					</h2>
-					<ul class="menu-items">
-						<li class="menu-item">
-							<span class="item-name">Espresso</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,30</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Corretto</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,80</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Cappuccino</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,70</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Cappuccino soia/avena</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€2,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Caffè decaffeinato</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,40</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Orzo</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,40</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Marocchino</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,70</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Marocchino nutella</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€2,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Latte bianco</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Latte macchiato</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,70</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Latte soia/avena</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Latte soia/avena macchiato</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€2,20</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Cioccolata calda</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€2,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Spremuta d'arancia</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Succhi</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Crema caffè</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€2,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Infusi e tisane</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€2,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Punch</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,50</span>
-						</li>
-					</ul>
-				</div>
-
-				<div class="category-card">
-					<h2 class="category-title">
-						<Icon name="mdi:food-croissant" />
-						Brioches
-					</h2>
-					<ul class="menu-items">
-						<li class="menu-item">
-							<span class="item-name">Vuote</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,30</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Ripiene</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,30</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Salate farcite</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€2,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Biscotti</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,30</span>
-						</li>
-					</ul>
-				</div>
-
-				<div class="category-card">
-					<h2 class="category-title">
-						<Icon name="mdi:food" />
-						Tavola Fredda
-					</h2>
-					<ul class="menu-items">
-						<li class="menu-item">
-							<span class="item-name">Tramezzino</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€2,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Toast</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Focaccia</span>
-							<span class="item-dots"></span>
-							<span class="item-price">da €2,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Pizzetta</span>
-							<span class="item-dots"></span>
-							<span class="item-price">da €2,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Piadina</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€4,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Panini vari</span>
-							<span class="item-dots"></span>
-							<span class="item-price">da €4,00</span>
-						</li>
-					</ul>
-				</div>
-
-				<div class="category-card">
-					<h2 class="category-title">
-						<Icon name="mdi:bottle-soda-outline" />
-						Bevande
-					</h2>
-					<ul class="menu-items">
-						<li class="menu-item">
-							<span class="item-name">Acqua</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Acqua con sciroppo</span>
-							<span class="item-dots"></span>
-							<span class="item-price">da €2,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Bibite in vetro</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Bibite in lattina</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Bibite in bottiglia 0,5 l</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Redbull</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Estathé in bric</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€1,50</span>
-						</li>
-					</ul>
-				</div>
-					</div>
-					
-					<div class="menu-column">
-				<div class="category-card">
-					<h2 class="category-title">
-						<Icon name="mdi:beer" />
-						Vini e Birre
-					</h2>
-					<ul class="menu-items">
-						<li class="menu-item">
-							<span class="item-name">Calice prosecco</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€4,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Calice vino fermo</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€4,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Birra alla spina bionda piccola</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Birra alla spina bionda media</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Birra alla spina rossa piccola</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Birra alla spina rossa media</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€6,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Birra in bottiglia</span>
-							<span class="item-dots"></span>
-							<span class="item-price">da €3,50</span>
-						</li>
-					</ul>
-				</div>
-
-				<div class="category-card">
-					<h2 class="category-title">
-						<Icon name="mdi:glass-cocktail" />
-						Aperitivo
-					</h2>
-					<ul class="menu-items">
-						<li class="menu-item">
-							<span class="item-name">Crodino</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Sanbitter</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Campari soda</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Martini bianco o rosso</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€4,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Aperol bitter</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€4,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Campari bitter</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€4,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Negroni</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Spritz</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Hugo</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Bellini (spumante brut + pesca)</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Rossini (spumante brut + fragola)</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Mimosa (spumante brut + arancia)</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-					</ul>
-				</div>
-
-				<div class="category-card">
-					<h2 class="category-title">
-						<Icon name="mdi:cocktail" />
-						Cocktail
-					</h2>
-					<ul class="menu-items">
-						<li class="menu-item">
-							<span class="item-name">Gin lemon / tonic</span>
-							<span class="item-dots"></span>
-							<span class="item-price">da €5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Cuba libre (ron-cola)</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Vodka lemon, redbull</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Coke e malibù</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-					</ul>
-				</div>
-
-				<div class="category-card">
-					<h2 class="category-title">
-						<Icon name="mdi:glass-wine" />
-						Digestivi
-					</h2>
-					<ul class="menu-items">
-						<li class="menu-item">
-							<span class="item-name">Limoncello, mirto, amari, ecc.</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€3,50</span>
-						</li>
-						<li class="menu-item">
-							<span class="item-name">Whisky</span>
-							<span class="item-dots"></span>
-							<span class="item-price">€5,00</span>
-						</li>
-					</ul>
-				</div>
-					</div>
+					{[1, 2].map((col) => (
+						<div class="menu-column">
+							{MENU.filter((c) => c.colonna === col).map((cat) => (
+								<div class="category-card">
+									<h2 class="category-title">
+										<Icon name={cat.icona} />
+										{cat.titolo}
+									</h2>
+									<ul class="menu-items">
+										{cat.voci.map((v) => (
+											<li class="menu-item">
+												<span class="item-name">
+													{v.nome}
+													{v.nota && <span class="item-note">{v.nota}</span>}
+												</span>
+												<span class="item-dots"></span>
+												<span class="item-price">{formatPrezzo(v)}</span>
+											</li>
+										))}
+									</ul>
+								</div>
+							))}
+						</div>
+					))}
 				</div>
 			</div>
 		</section>
@@ -626,6 +276,14 @@ import { Icon } from 'astro-icon/components';
 		color: var(--color-text);
 		flex-shrink: 0;
 		margin-right: 0.5rem;
+	}
+
+	.item-note {
+		display: block;
+		font-weight: 400;
+		font-size: 0.85rem;
+		color: var(--color-text-offset);
+		font-style: italic;
 	}
 
 	.item-dots {

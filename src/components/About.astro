@@ -1,5 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { ANNO_FONDAZIONE } from '../data/menu';
+const anniDiStoria = new Date().getFullYear() - ANNO_FONDAZIONE;
 ---
 
 <section id="chi-siamo" class="about section">
@@ -8,7 +10,7 @@ import { Icon } from 'astro-icon/components';
 			<div class="about-text">
 				<h2 class="section-title">Chi Siamo</h2>
 				<p class="lead">
-					Dal 1988 il Bar Chantilly è un punto di riferimento per la comunità di Carmagnola, offrendo un servizio di qualità in un ambiente accogliente e familiare.
+					Dal 1998 il Bar Chantilly è un punto di riferimento per la comunità di Carmagnola, offrendo un servizio di qualità in un ambiente accogliente e familiare.
 				</p>
 				<div class="features">
 					<div class="feature">
@@ -38,7 +40,7 @@ import { Icon } from 'astro-icon/components';
 				<div class="stat">
 					<Icon name="mdi:calendar" />
 					<div class="stat-content">
-						<span class="stat-number">27</span>
+						<span class="stat-number">{anniDiStoria}</span>
 						<span class="stat-label">Anni di Storia</span>
 					</div>
 				</div>

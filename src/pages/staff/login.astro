@@ -1,0 +1,66 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+export const prerender = false;
+
+const next = Astro.url.searchParams.get('next') ?? '/comanda';
+const e = Astro.url.searchParams.get('e');
+const messaggio =
+  e === 'pin' ? 'PIN errato' : e === 'troppi' ? 'Troppi tentativi, riprova tra qualche minuto' : '';
+---
+
+<AppLayout title="Accesso staff | Chantilly" theme="scuro">
+  <main class="login">
+    <img src="/Logo.svg" alt="Chantilly" />
+    <h1>Area staff</h1>
+    <form method="post" action="/api/staff/login">
+      <input type="hidden" name="next" value={next} />
+      <input
+        name="pin"
+        type="password"
+        inputmode="numeric"
+        autocomplete="current-password"
+        placeholder="PIN"
+        required
+        autofocus
+      />
+      {messaggio && <p class="errore">{messaggio}</p>}
+      <button class="btn" type="submit">Entra</button>
+    </form>
+  </main>
+</AppLayout>
+
+<style>
+  .login {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    padding: 2rem;
+  }
+  img {
+    width: 140px;
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    width: min(320px, 100%);
+  }
+  input {
+    font-size: 1.6rem;
+    text-align: center;
+    letter-spacing: 0.4em;
+    padding: 0.9rem;
+    border-radius: var(--raggio);
+    border: 1px solid var(--bordo);
+    background: var(--carta);
+    color: var(--testo);
+  }
+  .errore {
+    color: #ff8a80;
+    text-align: center;
+    margin: 0;
+  }
+</style>

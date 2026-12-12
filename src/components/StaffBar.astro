@@ -1,0 +1,28 @@
+---
+import type { Ruolo } from '../lib/server/auth';
+export interface Props {
+  titolo: string;
+  attiva: 'comanda' | 'cassa';
+  ruolo: Ruolo;
+}
+const { titolo, attiva, ruolo } = Astro.props;
+---
+
+<header class="staff-bar">
+  <img src="/Logo.svg" alt="Chantilly" />
+  <h1>{titolo}</h1>
+  <nav>
+    <a href="/comanda" class={attiva === 'comanda' ? 'attivo' : ''}>Comanda</a>
+    {
+      ruolo === 'cassa' && (
+        <a href="/cassa" class={attiva === 'cassa' ? 'attivo' : ''}>
+          Cassa
+        </a>
+      )
+    }
+    <form method="post" action="/api/staff/login">
+      <input type="hidden" name="esci" value="1" />
+      <button class="btn btn-ghost" type="submit">Esci</button>
+    </form>
+  </nav>
+</header>

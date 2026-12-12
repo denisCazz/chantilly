@@ -82,3 +82,23 @@ Il sito può essere facilmente personalizzato modificando:
 ## 📄 Licenza
 
 Progetto realizzato per Bar Tabaccheria Chantilly - Tutti i diritti riservati.
+
+## 🛎️ Ordini dal tavolo, comanda e cassa
+
+Il sito è statico, tranne queste pagine servite dal server Node (Astro + `@astrojs/node`, database SQLite):
+
+| Pagina | Chi | Cosa fa |
+| --- | --- | --- |
+| `/ordina/<tavolo>/<chiave>` | Clienti (QR / NFC sul segnaposto) | Sceglie dal menu e invia l'ordine; vede il proprio conto |
+| `/comanda` | Staff (PIN comanda o cassa) | Ordini da preparare, filtrabili Caffetteria/Bar e Cucina, tasto "Pronto" |
+| `/cassa` | Cassa (PIN cassa) | Conto di ogni tavolo, storno righe, "Conto pagato" chiude il tavolo |
+
+- Menu e prezzi: **solo** in `src/data/menu.ts` (li usano sia `/menu` sia gli ordini). Il campo `reparto` della categoria decide se va in cucina o in caffetteria.
+- Segnaposti A5: `node --env-file=.env scripts/segnaposti.mjs --tavoli 12` crea `segnaposti-tavoli.pdf` e stampa gli URL da scrivere nei tag NFC.
+
+### Deploy su Coolify
+
+1. Build pack **Dockerfile**, porta esposta **4321**.
+2. **Persistent storage**: volume montato su `/data` (contiene `chantilly.db`). Senza volume gli ordini si perdono a ogni deploy.
+3. Environment variables: `PIN_COMANDA`, `PIN_CASSA`, `SESSION_SECRET`, `TAVOLI_SECRET`, `TAVOLI` (vedi `.env.example`).
+   `TAVOLI_SECRET` deve essere lo stesso usato per generare i segnaposti: se cambia, i QR stampati smettono di funzionare.

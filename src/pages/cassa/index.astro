@@ -1,0 +1,308 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import StaffBar from '../../components/StaffBar.astro';
+import { ruoloCorrente } from '../../lib/server/auth';
+
+export const prerender = false;
+
+const ruolo = ruoloCorrente(Astro.cookies);
+if (!ruolo) return Astro.redirect('/staff/login?next=/cassa');
+if (ruolo !== 'cassa') return Astro.redirect('/comanda');
+---
+
+<AppLayout title="Cassa | Chantilly">
+  <StaffBar titolo="Cassa" attiva="cassa" ruolo={ruolo} />
+  <main class="cassa">
+    <aside>
+      <h2>Tavoli aperti <span id="stato"></span></h2>
+      <ul class="tavoli" id="tavoli"></ul>
+      <p class="vuoto" id="vuoto" hidden>Nessun conto aperto</p>
+    </aside>
+
+    <section class="dettaglio" id="dettaglio">
+      <p class="vuoto" id="scegli">Seleziona un tavolo per vedere il conto</p>
+      <div id="conto" hidden>
+        <header>
+          <h2 id="titolo"></h2>
+          <p class="totale">Totale <strong id="totale"></strong></p>
+        </header>
+        <table>
+          <thead>
+            <tr
+              ><th>Q.tà</th><th>Prodotto</th><th>Ora</th><th class="num">Prezzo</th><th class="num"
+                >Importo</th
+              ><th></th></tr
+            >
+          </thead>
+          <tbody id="righe"></tbody>
+        </table>
+        <p class="note" id="note" hidden></p>
+        <div class="azioni">
+          <button class="btn btn-verde" id="pagato">Conto pagato · chiudi tavolo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</AppLayout>
+
+<script>
+  type Riga = {
+    id: number;
+    nome: string;
+    qta: number;
+    prezzo: number;
+    stornata: number;
+    evasa_il: string | null;
+  };
+  type Ordine = { id: number; creato_il: string; note: string | null; righe: Riga[] };
+  type Conto = {
+    tavolo: number;
+    totale: number;
+    pezzi: number;
+    primo_ordine: string;
+    da_preparare: number;
+  };
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const euro = (c: number) => '€' + (c / 100).toFixed(2).replace('.', ',');
+  const ora = (sqlUtc: string) =>
+    new Date(sqlUtc.replace(' ', 'T') + 'Z').toLocaleTimeString('it-IT', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  let selezionato: number | null = null;
+
+  async function api(qs = '', body?: object) {
+    const res = await fetch(
+      '/api/cassa' + qs,
+      body
+        ? {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          }
+        : undefined
+    );
+    if (res.status === 401) {
+      location.assign('/staff/login?next=/cassa');
+      throw new Error('401');
+    }
+    return res.json();
+  }
+
+  async function caricaTavoli() {
+    try {
+      const { conti } = (await api()) as { conti: Conto[] };
+      const ul = $('tavoli');
+      ul.replaceChildren(
+        ...conti.map((c) => {
+          const li = document.createElement('li');
+          li.innerHTML = `<button class="tavolo ${c.tavolo === selezionato ? 'attivo' : ''}">
+						<span class="n">Tavolo ${c.tavolo}</span>
+						<span class="t">${euro(c.totale)}</span>
+						<span class="i">${c.pezzi} prodotti · dalle ${ora(c.primo_ordine)}${c.da_preparare ? ` · <em>${c.da_preparare} in preparazione</em>` : ''}</span>
+					</button>`;
+          li.querySelector('button')!.addEventListener('click', () => apri(c.tavolo));
+          return li;
+        })
+      );
+      $('vuoto').hidden = conti.length > 0;
+      $('stato').textContent = `(${conti.length})`;
+      if (selezionato !== null) await caricaConto();
+    } catch {
+      $('stato').textContent = '⚠️';
+    }
+  }
+
+  async function caricaConto() {
+    if (selezionato === null) return;
+    const data = (await api(`?tavolo=${selezionato}`)) as {
+      tavolo: number;
+      ordini: Ordine[];
+      totale: number;
+    };
+    $('scegli').hidden = true;
+    $('conto').hidden = false;
+    $('titolo').textContent = `Tavolo ${data.tavolo}`;
+    $('totale').textContent = euro(data.totale);
+    const note = data.ordini.filter((o) => o.note).map((o) => `${ora(o.creato_il)}: ${o.note}`);
+    $('note').textContent = note.length ? '📝 ' + note.join(' · ') : '';
+    $('note').hidden = note.length === 0;
+    const tbody = $('righe');
+    tbody.replaceChildren(
+      ...data.ordini.flatMap((o) =>
+        o.righe.map((r) => {
+          const tr = document.createElement('tr');
+          if (r.stornata) tr.className = 'stornata';
+          tr.innerHTML = `<td>${r.qta}</td><td class="nome"></td><td>${ora(o.creato_il)}</td>
+						<td class="num">${euro(r.prezzo)}</td><td class="num">${euro(r.prezzo * r.qta)}</td>
+						<td><button class="storna">${r.stornata ? 'Ripristina' : 'Storna'}</button></td>`;
+          tr.querySelector('.nome')!.textContent = r.nome + (r.evasa_il ? '' : ' ⏳');
+          tr.querySelector('.storna')!.addEventListener('click', async () => {
+            await api('', { azione: r.stornata ? 'ripristina' : 'storna', riga: r.id });
+            caricaTavoli();
+          });
+          return tr;
+        })
+      )
+    );
+    ($('pagato') as HTMLButtonElement).disabled = data.ordini.length === 0;
+    if (data.ordini.length === 0) chiudiDettaglio();
+  }
+
+  function chiudiDettaglio() {
+    selezionato = null;
+    $('scegli').hidden = false;
+    $('conto').hidden = true;
+  }
+
+  function apri(t: number) {
+    selezionato = t;
+    caricaTavoli();
+  }
+
+  $('pagato').addEventListener('click', async () => {
+    if (selezionato === null) return;
+    if (!confirm(`Confermi che il tavolo ${selezionato} ha pagato ${$('totale').textContent}?`))
+      return;
+    await api('', { azione: 'chiudi', tavolo: selezionato });
+    chiudiDettaglio();
+    caricaTavoli();
+  });
+
+  caricaTavoli();
+  setInterval(caricaTavoli, 5000);
+</script>
+
+<style>
+  .cassa {
+    display: grid;
+    grid-template-columns: minmax(260px, 340px) 1fr;
+    gap: 1.5rem;
+    padding: 1.25rem;
+    align-items: start;
+  }
+  h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+  }
+  #stato {
+    color: var(--testo-2);
+    font-weight: 400;
+  }
+  .tavoli {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  :global(.tavolo) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem 1rem;
+    text-align: left;
+    padding: 0.9rem 1rem;
+    border-radius: var(--raggio);
+    border: 1px solid var(--bordo);
+    background: var(--carta);
+    color: var(--testo);
+  }
+  :global(.tavolo.attivo) {
+    border: 2px solid var(--oro);
+    background: #fffaf0;
+  }
+  :global(.tavolo .n) {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  :global(.tavolo .t) {
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+  :global(.tavolo .i) {
+    grid-column: 1 / -1;
+    color: var(--testo-2);
+    font-size: 0.85rem;
+  }
+  .dettaglio {
+    background: var(--carta);
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    padding: 1.5rem;
+    min-height: 60vh;
+  }
+  .dettaglio header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+  }
+  .dettaglio h2 {
+    font-size: 1.8rem;
+    margin: 0;
+  }
+  .totale {
+    font-size: 1.3rem;
+    margin: 0;
+  }
+  .totale strong {
+    font-size: 2rem;
+    color: var(--verde);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  :global(td) {
+    text-align: left;
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid var(--bordo);
+  }
+  th {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--testo-2);
+    letter-spacing: 0.04em;
+  }
+  .num,
+  :global(td.num) {
+    text-align: right;
+  }
+  :global(tr.stornata td) {
+    text-decoration: line-through;
+    color: var(--testo-2);
+  }
+  :global(.storna) {
+    border: 1px solid var(--bordo);
+    background: transparent;
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    color: var(--testo-2);
+  }
+  .note {
+    margin: 1rem 0 0;
+    padding: 0.7rem;
+    border-radius: 8px;
+    background: rgba(201, 162, 58, 0.15);
+  }
+  .azioni {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+  }
+  .azioni .btn {
+    padding: 1rem 1.6rem;
+    font-size: 1.05rem;
+  }
+  @media (max-width: 800px) {
+    .cassa {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

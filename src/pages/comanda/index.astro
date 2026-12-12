@@ -1,0 +1,267 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import StaffBar from '../../components/StaffBar.astro';
+import { ruoloCorrente } from '../../lib/server/auth';
+import { REPARTI } from '../../data/menu';
+
+export const prerender = false;
+
+const ruolo = ruoloCorrente(Astro.cookies);
+if (!ruolo) return Astro.redirect('/staff/login?next=/comanda');
+---
+
+<AppLayout title="Comanda | Chantilly" theme="scuro">
+  <StaffBar titolo="Comanda" attiva="comanda" ruolo={ruolo} />
+  <div class="filtri" role="tablist">
+    <button class="filtro attivo" data-reparto="tutti">Tutto</button>
+    {
+      Object.entries(REPARTI).map(([id, nome]) => (
+        <button class="filtro" data-reparto={id}>
+          {nome}
+        </button>
+      ))
+    }
+    <span class="stato" id="stato">Aggiornamento…</span>
+    <button class="btn btn-ghost suono" id="suono" type="button">🔔 Attiva suono</button>
+  </div>
+
+  <main>
+    <section class="griglia" id="da-preparare"></section>
+    <p class="vuoto" id="vuoto" hidden>Nessun ordine da preparare ☕</p>
+
+    <details class="evasi">
+      <summary>Ultimi ordini pronti</summary>
+      <section class="griglia" id="evasi"></section>
+    </details>
+  </main>
+</AppLayout>
+
+<script>
+  type Riga = { id: number; nome: string; qta: number; reparto: string };
+  type Ordine = {
+    id: number;
+    tavolo: number;
+    note: string | null;
+    creato_il: string;
+    righe: Riga[];
+  };
+
+  const $ = (id: string) => document.getElementById(id)!;
+  let reparto = localStorage.getItem('comanda-reparto') ?? 'tutti';
+  let visti = new Set<number>();
+  let primoCarico = true;
+  let suono = localStorage.getItem('comanda-suono') === '1';
+  let audio: AudioContext | null = null;
+
+  function beep() {
+    if (!suono) return;
+    audio ??= new AudioContext();
+    const o = audio.createOscillator();
+    const g = audio.createGain();
+    o.frequency.value = 880;
+    o.connect(g);
+    g.connect(audio.destination);
+    g.gain.setValueAtTime(0.25, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.6);
+    o.start();
+    o.stop(audio.currentTime + 0.6);
+  }
+
+  function minutiFa(sqlUtc: string): string {
+    const ms = Date.now() - new Date(sqlUtc.replace(' ', 'T') + 'Z').getTime();
+    const m = Math.max(0, Math.floor(ms / 60000));
+    return m < 1 ? 'adesso' : `${m} min fa`;
+  }
+
+  function scheda(o: Ordine, evaso: boolean): HTMLElement {
+    const el = document.createElement('article');
+    el.className = 'ordine' + (evaso ? ' pronto' : '');
+    const minuti = (Date.now() - new Date(o.creato_il.replace(' ', 'T') + 'Z').getTime()) / 60000;
+    if (!evaso && minuti > 10) el.classList.add('in-ritardo');
+    el.innerHTML = `
+			<header><span class="tav">Tavolo ${o.tavolo}</span><span class="ora">${minutiFa(o.creato_il)}</span></header>
+			<ul></ul>
+			<p class="note" hidden></p>
+			<button class="btn ${evaso ? 'btn-ghost' : 'btn-verde'}">${evaso ? 'Rimetti in coda' : 'Pronto ✓'}</button>`;
+    const ul = el.querySelector('ul')!;
+    for (const r of o.righe) {
+      const li = document.createElement('li');
+      li.innerHTML = `<strong>${r.qta}×</strong> <span></span>`;
+      li.querySelector('span')!.textContent = r.nome;
+      if (reparto === 'tutti') li.dataset.reparto = r.reparto;
+      ul.appendChild(li);
+    }
+    if (o.note) {
+      const p = el.querySelector('.note') as HTMLElement;
+      p.textContent = '📝 ' + o.note;
+      p.hidden = false;
+    }
+    el.querySelector('button')!.addEventListener('click', async (ev) => {
+      (ev.currentTarget as HTMLButtonElement).disabled = true;
+      await fetch('/api/comanda', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ordine: o.id, reparto, evaso: !evaso }),
+      });
+      carica();
+    });
+    return el;
+  }
+
+  async function carica() {
+    try {
+      const res = await fetch(`/api/comanda?reparto=${reparto}`);
+      if (res.status === 401) return location.assign('/staff/login?next=/comanda');
+      const data: { daPreparare: Ordine[]; evasi: Ordine[] } = await res.json();
+      const nuovi = data.daPreparare.filter((o) => !visti.has(o.id));
+      if (!primoCarico && nuovi.length) beep();
+      visti = new Set(data.daPreparare.map((o) => o.id));
+      primoCarico = false;
+      $('da-preparare').replaceChildren(...data.daPreparare.map((o) => scheda(o, false)));
+      $('evasi').replaceChildren(...data.evasi.map((o) => scheda(o, true)));
+      $('vuoto').hidden = data.daPreparare.length > 0;
+      $('stato').textContent =
+        'Aggiornato ' +
+        new Date().toLocaleTimeString('it-IT', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+      document.title =
+        (data.daPreparare.length ? `(${data.daPreparare.length}) ` : '') + 'Comanda | Chantilly';
+    } catch {
+      $('stato').textContent = '⚠️ Connessione assente, riprovo…';
+    }
+  }
+
+  function impostaFiltro(r: string) {
+    reparto = r;
+    localStorage.setItem('comanda-reparto', r);
+    document
+      .querySelectorAll<HTMLButtonElement>('.filtro')
+      .forEach((b) => b.classList.toggle('attivo', b.dataset.reparto === r));
+    primoCarico = true;
+    carica();
+  }
+
+  document
+    .querySelectorAll<HTMLButtonElement>('.filtro')
+    .forEach((b) => b.addEventListener('click', () => impostaFiltro(b.dataset.reparto!)));
+
+  const btnSuono = $('suono') as HTMLButtonElement;
+  const aggiornaSuono = () =>
+    (btnSuono.textContent = suono ? '🔔 Suono attivo' : '🔕 Attiva suono');
+  btnSuono.addEventListener('click', () => {
+    suono = !suono;
+    localStorage.setItem('comanda-suono', suono ? '1' : '0');
+    aggiornaSuono();
+    if (suono) beep();
+  });
+  aggiornaSuono();
+
+  impostaFiltro(reparto);
+  setInterval(carica, 4000);
+</script>
+
+<style>
+  .filtri {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.25rem;
+  }
+  .filtro {
+    border: 1px solid var(--bordo);
+    background: var(--carta);
+    color: var(--testo);
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .filtro.attivo {
+    background: var(--oro);
+    color: #111;
+    border-color: var(--oro);
+  }
+  .stato {
+    margin-left: auto;
+    color: var(--testo-2);
+    font-size: 0.85rem;
+  }
+  .suono {
+    padding: 0.5rem 1rem;
+  }
+  main {
+    padding: 0 1.25rem 3rem;
+  }
+  :global(.griglia) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+  :global(.ordine) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.1rem;
+    border-radius: var(--raggio);
+    background: var(--carta);
+    border: 2px solid var(--bordo);
+  }
+  :global(.ordine.in-ritardo) {
+    border-color: #e0a100;
+  }
+  :global(.ordine.pronto) {
+    opacity: 0.6;
+  }
+  :global(.ordine header) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  :global(.ordine .tav) {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--oro);
+  }
+  :global(.ordine .ora) {
+    color: var(--testo-2);
+    font-size: 0.85rem;
+  }
+  :global(.ordine ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  :global(.ordine li[data-reparto='cucina'])::after {
+    content: ' · cucina';
+    font-size: 0.75rem;
+    color: var(--testo-2);
+  }
+  :global(.ordine .note) {
+    margin: 0;
+    padding: 0.6rem;
+    border-radius: 8px;
+    background: rgba(201, 162, 58, 0.15);
+  }
+  :global(.ordine .btn) {
+    margin-top: auto;
+    padding: 0.9rem;
+    font-size: 1.05rem;
+  }
+  .evasi {
+    margin-top: 2.5rem;
+  }
+  .evasi summary {
+    cursor: pointer;
+    color: var(--testo-2);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+</style>

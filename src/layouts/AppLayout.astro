@@ -1,0 +1,150 @@
+---
+/** Layout essenziale per le pagine operative (ordine dal tavolo, comanda, cassa). */
+export interface Props {
+  title: string;
+  theme?: 'chiaro' | 'scuro';
+}
+const { title, theme = 'chiaro' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="it" data-app-theme={theme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content={theme === 'scuro' ? '#111111' : '#fbf8f1'} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap"
+    />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --oro: #c9a23a;
+    --oro-scuro: #a8841f;
+    --nero: #141414;
+    --crema: #fbf8f1;
+    --carta: #ffffff;
+    --testo: #1d1d1d;
+    --testo-2: #6b6558;
+    --bordo: #e8e1d0;
+    --verde: #2e7d32;
+    --rosso: #c62828;
+    --raggio: 14px;
+    color-scheme: light;
+  }
+  [data-app-theme='scuro'] {
+    --crema: #111111;
+    --carta: #1c1c1c;
+    --testo: #f4f1ea;
+    --testo-2: #a9a294;
+    --bordo: #2d2a24;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    margin: 0;
+    background: var(--crema);
+    color: var(--testo);
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: 'Outfit', 'Inter', sans-serif;
+    margin: 0;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+  .btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 0.8rem 1.4rem;
+    font-weight: 600;
+    background: var(--nero);
+    color: #fff;
+    transition:
+      transform 0.1s ease,
+      opacity 0.2s;
+  }
+  [data-app-theme='scuro'] .btn {
+    background: var(--oro);
+    color: #111;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-oro {
+    background: var(--oro) !important;
+    color: #111 !important;
+  }
+  .btn-verde {
+    background: var(--verde) !important;
+    color: #fff !important;
+  }
+  .btn-ghost {
+    background: transparent !important;
+    color: var(--testo) !important;
+    border: 1px solid var(--bordo);
+  }
+  .staff-bar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--carta);
+    border-bottom: 1px solid var(--bordo);
+  }
+  .staff-bar img {
+    height: 40px;
+  }
+  .staff-bar h1 {
+    font-size: 1.3rem;
+    flex: 1;
+  }
+  .staff-bar nav {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .staff-bar a {
+    color: var(--testo-2);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.4rem 0.8rem;
+    border-radius: 999px;
+  }
+  .staff-bar a.attivo {
+    background: var(--oro);
+    color: #111;
+  }
+  .vuoto {
+    text-align: center;
+    color: var(--testo-2);
+    padding: 4rem 1rem;
+    font-size: 1.1rem;
+  }
+</style>
