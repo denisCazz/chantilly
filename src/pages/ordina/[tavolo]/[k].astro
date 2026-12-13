@@ -32,6 +32,10 @@ const categorie = MENU.map((c) => ({
             <p class="sopra">Stai ordinando al</p>
             <h1>Tavolo {tavolo}</h1>
           </div>
+          <a href="#conto" class="vedi-ordinato" id="vedi-ordinato" hidden>
+            <span>Ordinato</span>
+            <strong id="ordinato-totale" />
+          </a>
         </header>
 
         <nav class="categorie" aria-label="Categorie">
@@ -70,12 +74,15 @@ const categorie = MENU.map((c) => ({
           ))}
 
           <section class="conto" id="conto" hidden>
-            <h2>Il tuo conto</h2>
-            <ul id="conto-righe" />
+            <h2>Ordinato al tavolo</h2>
+            <p class="piccolo">
+              Tutto quello che è stato ordinato a questo tavolo dall'ultimo conto pagato.
+            </p>
+            <div id="conto-ordini" />
             <p class="conto-totale">
               Totale <strong id="conto-totale" />
             </p>
-            <p class="piccolo">Paghi in cassa quando vuoi. Le voci con ✓ sono già pronte.</p>
+            <p class="piccolo">Paghi in cassa quando vuoi.</p>
           </section>
 
           <p class="powered">
@@ -258,20 +265,37 @@ const categorie = MENU.map((c) => ({
         const res = await fetch(`/api/ordini?t=${tavolo}&k=${encodeURIComponent(k)}`);
         if (!res.ok) return;
         const data = await res.json();
-        const righe = data.ordini.flatMap((o: { righe: unknown[] }) => o.righe) as {
-          nome: string;
-          qta: number;
-          prezzo: number;
-          pronto: boolean;
-        }[];
-        $('conto').hidden = righe.length === 0;
-        const ul = $('conto-righe');
-        ul.innerHTML = '';
-        for (const r of righe) {
-          const li = document.createElement('li');
-          li.innerHTML = `<span>${r.qta}× </span><span class="n"></span><span>${r.pronto ? '✓ ' : ''}${euro(r.qta * r.prezzo)}</span>`;
-          (li.querySelector('.n') as HTMLElement).textContent = r.nome;
-          ul.appendChild(li);
+        type RigaConto = { nome: string; qta: number; prezzo: number; pronto: boolean };
+        const ordini = (data.ordini as { creato_il: string; righe: RigaConto[] }[]).filter(
+          (o) => o.righe.length > 0
+        );
+        $('conto').hidden = ordini.length === 0;
+        $('vedi-ordinato').hidden = ordini.length === 0;
+        $('ordinato-totale').textContent = euro(data.totale);
+        const box = $('conto-ordini');
+        box.innerHTML = '';
+        // Dal più recente al più vecchio
+        for (const [i, o] of ordini.slice().reverse().entries()) {
+          const blocco = document.createElement('div');
+          blocco.className = 'ordine';
+          const ora = new Date(o.creato_il.replace(' ', 'T') + 'Z').toLocaleTimeString('it-IT', {
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          const tuttoPronto = o.righe.every((r) => r.pronto);
+          const h = document.createElement('h3');
+          h.innerHTML = `<span>Ordine ${ordini.length - i} · ore ${ora}</span><span class="stato ${tuttoPronto ? 'pronto' : ''}">${tuttoPronto ? 'Pronto ✓' : 'In preparazione'}</span>`;
+          blocco.appendChild(h);
+          const ul = document.createElement('ul');
+          for (const r of o.righe) {
+            const li = document.createElement('li');
+            if (r.pronto) li.className = 'pronta';
+            li.innerHTML = `<span>${r.qta}× </span><span class="n"></span><span>${r.pronto ? '✓ ' : ''}${euro(r.qta * r.prezzo)}</span>`;
+            (li.querySelector('.n') as HTMLElement).textContent = r.nome;
+            ul.appendChild(li);
+          }
+          blocco.appendChild(ul);
+          box.appendChild(blocco);
         }
         $('conto-totale').textContent = euro(data.totale);
       } catch {
@@ -526,7 +550,67 @@ const categorie = MENU.map((c) => ({
   }
   .conto h2 {
     font-size: 1.2rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+  .conto {
+    scroll-margin-top: 4.5rem;
+  }
+  .conto :global(.ordine) {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--bordo);
+  }
+  .conto :global(.ordine h3) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0 0 0.25rem;
+    color: var(--testo-2);
+  }
+  .conto :global(.stato) {
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--crema);
+    border: 1px solid var(--bordo);
+    color: var(--oro-scuro);
+    white-space: nowrap;
+  }
+  .conto :global(.stato.pronto) {
+    background: var(--verde);
+    border-color: var(--verde);
+    color: #fff;
+  }
+  .conto :global(.ordine ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .conto :global(li.pronta) {
+    color: var(--testo-2);
+  }
+  .vedi-ordinato {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 0.45rem 0.85rem;
+    border-radius: 14px;
+    background: var(--carta);
+    border: 1px solid var(--bordo);
+    color: var(--testo);
+    text-decoration: none;
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+  .vedi-ordinato strong {
+    color: var(--oro-scuro);
+    font-size: 1rem;
+  }
+  .vedi-ordinato[hidden] {
+    display: none;
   }
   .toast {
     position: fixed;
