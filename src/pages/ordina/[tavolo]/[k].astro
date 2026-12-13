@@ -96,12 +96,17 @@ const categorie = MENU.map((c) => ({
 
         <dialog id="riepilogo">
           <form method="dialog" class="riepilogo">
-            <h2>Il tuo ordine · Tavolo {tavolo}</h2>
+            <h2 tabindex="-1" autofocus>
+              Il tuo ordine · Tavolo {tavolo}
+            </h2>
             <ul id="riepilogo-righe" />
             <label>
               Note per il bar <span class="piccolo">(facoltative)</span>
               <textarea
                 id="note"
+                name="richiesta-bar"
+                autocomplete="off"
+                enterkeyhint="done"
                 maxlength="200"
                 rows="2"
                 placeholder="Es. cappuccino senza schiuma"
@@ -136,7 +141,8 @@ const categorie = MENU.map((c) => ({
     const tavolo = Number(app.dataset.tavolo);
     const k = app.dataset.k ?? '';
     const carrello = new Map<string, number>();
-    const euro = (c: number) => '€' + (c / 100).toFixed(2).replace('.', ',');
+    const fmtEuro = new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' });
+    const euro = (c: number) => fmtEuro.format(c / 100);
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
     const voci = Array.from(document.querySelectorAll<HTMLLIElement>('.voce'));
     const infoVoce = new Map(
@@ -191,7 +197,27 @@ const categorie = MENU.map((c) => ({
     $('apri-carrello').addEventListener('click', () => {
       $('errore').hidden = true;
       dialog.showModal();
+      sopraTastiera();
     });
+
+    // iOS non ridimensiona la pagina quando compare la tastiera: teniamo il foglio
+    // del riepilogo sopra la tastiera e alto al massimo quanto lo spazio visibile.
+    function sopraTastiera() {
+      const vv = window.visualViewport;
+      if (!vv || !dialog.open) return;
+      const tastiera = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      dialog.style.bottom = `${tastiera}px`;
+      dialog.style.maxHeight = `${Math.round(vv.height * 0.95)}px`;
+    }
+    window.visualViewport?.addEventListener('resize', sopraTastiera);
+    window.visualViewport?.addEventListener('scroll', sopraTastiera);
+    dialog.addEventListener('close', () => {
+      dialog.style.bottom = '';
+      dialog.style.maxHeight = '';
+    });
+    $('note').addEventListener('focus', () =>
+      setTimeout(() => $('note').scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)
+    );
 
     $('invia').addEventListener('click', async () => {
       const btn = $('invia') as HTMLButtonElement;
@@ -427,6 +453,8 @@ const categorie = MENU.map((c) => ({
     width: min(640px, 100%);
     max-width: 100%;
     max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--carta);
     color: var(--testo);
   }
@@ -441,6 +469,7 @@ const categorie = MENU.map((c) => ({
   }
   .riepilogo h2 {
     font-size: 1.25rem;
+    outline: none;
   }
   .riepilogo :global(li),
   .conto :global(li) {
@@ -457,6 +486,7 @@ const categorie = MENU.map((c) => ({
   }
   textarea {
     font: inherit;
+    font-size: max(16px, 1rem); /* sotto i 16px iOS fa zoom sul campo */
     padding: 0.7rem;
     border-radius: 10px;
     border: 1px solid var(--bordo);
