@@ -94,7 +94,7 @@ Il sito è statico, tranne queste pagine servite dal server Node (Astro + `@astr
 | `/cassa` | Cassa (PIN cassa) | Conto di ogni tavolo, storno righe, "Conto pagato" chiude il tavolo |
 
 - Menu e prezzi: **solo** in `src/data/menu.ts` (li usano sia `/menu` sia gli ordini). Il campo `reparto` della categoria decide se va in cucina o in caffetteria.
-- Segnaposti A5: `node --env-file=.env scripts/segnaposti.mjs --tavoli 12` crea `segnaposti-tavoli.pdf` e stampa gli URL da scrivere nei tag NFC.
+- Segnaposti: `node --env-file=.env scripts/segnaposti.mjs --a 30` crea `segnaposti-tavoli.pdf` (4 per A4, fronte/retro con spazio per l'adesivo NFC; `--formato a5` per un A5 per pagina) e stampa gli URL da scrivere nei tag NFC.
 
 ### Deploy su Coolify
 
