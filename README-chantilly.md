@@ -102,3 +102,12 @@ Il sito è statico, tranne queste pagine servite dal server Node (Astro + `@astr
 2. **Persistent storage**: volume montato su `/data` (contiene `chantilly.db`). Senza volume gli ordini si perdono a ogni deploy.
 3. Environment variables: `PIN_COMANDA`, `PIN_CASSA`, `SESSION_SECRET`, `TAVOLI_SECRET`, `TAVOLI` (vedi `.env.example`).
    `TAVOLI_SECRET` deve essere lo stesso usato per generare i segnaposti: se cambia, i QR stampati smettono di funzionare.
+
+## Area clienti (`/account`)
+
+- Registrazione con nome, email, password (min 8 caratteri, salvata con scrypt), telefono e consenso promozioni facoltativi.
+- Gli ordini fatti dal tavolo mentre si è collegati finiscono nello storico del cliente.
+- **Riordina**: possibile solo dopo aver scansionato il QR o toccato il tag NFC di un tavolo (il sito ricorda l'ultimo tavolo per 4 ore).
+- Raccolta punti: per ora segnata come "Presto disponibile".
+- Password dimenticata: dalla cassa, `/cassa/clienti`, si genera una password temporanea (chiude le sessioni del cliente).
+- Il cliente può cambiare profilo/password ed eliminare l'account; gli ordini restano come vendite anonime.

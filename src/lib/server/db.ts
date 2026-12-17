@@ -36,7 +36,25 @@ function getDb(): DatabaseSync {
 		CREATE INDEX IF NOT EXISTS idx_ordini_tavolo_stato ON ordini(tavolo, stato);
 		CREATE INDEX IF NOT EXISTS idx_righe_ordine ON righe(ordine_id);
 		CREATE INDEX IF NOT EXISTS idx_righe_reparto_evasa ON righe(reparto, evasa_il);
+		CREATE TABLE IF NOT EXISTS clienti (
+			id INTEGER PRIMARY KEY AUTOINCREMENT,
+			email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+			nome TEXT NOT NULL,
+			telefono TEXT,
+			password TEXT NOT NULL,
+			marketing INTEGER NOT NULL DEFAULT 0,
+			versione INTEGER NOT NULL DEFAULT 1,
+			creato_il TEXT NOT NULL DEFAULT (datetime('now'))
+		);
 	`);
+  // Migrazione: collega gli ordini al cliente registrato (se ha ordinato da loggato).
+  const colonne = db.prepare('PRAGMA table_info(ordini)').all() as { name: string }[];
+  if (!colonne.some((c) => c.name === 'cliente_id')) {
+    db.exec(
+      'ALTER TABLE ordini ADD COLUMN cliente_id INTEGER REFERENCES clienti(id) ON DELETE SET NULL'
+    );
+  }
+  db.exec('CREATE INDEX IF NOT EXISTS idx_ordini_cliente ON ordini(cliente_id, id)');
   return db;
 }
 
@@ -70,7 +88,12 @@ export const MAX_RIGHE = 30;
 export const MAX_QTA = 20;
 
 /** Crea un ordine. I prezzi vengono sempre presi dal catalogo, mai dal client. */
-export function creaOrdine(tavolo: number, richiesta: RichiestaRiga[], note?: string): number {
+export function creaOrdine(
+  tavolo: number,
+  richiesta: RichiestaRiga[],
+  note?: string,
+  clienteId?: number | null
+): number {
   const d = getDb();
   const righe = richiesta.map((r) => {
     const voce = CATALOGO.get(r.id);
@@ -80,8 +103,8 @@ export function creaOrdine(tavolo: number, richiesta: RichiestaRiga[], note?: st
   d.exec('BEGIN');
   try {
     const { lastInsertRowid } = d
-      .prepare('INSERT INTO ordini (tavolo, note) VALUES (?, ?)')
-      .run(tavolo, note?.trim() || null);
+      .prepare('INSERT INTO ordini (tavolo, note, cliente_id) VALUES (?, ?, ?)')
+      .run(tavolo, note?.trim() || null, clienteId ?? null);
     const ins = d.prepare(
       'INSERT INTO righe (ordine_id, voce_id, nome, reparto, prezzo, qta) VALUES (?, ?, ?, ?, ?, ?)'
     );
@@ -206,4 +229,84 @@ export function stornaRiga(rigaId: number, stornata: boolean): void {
 
 export function totaleRighe(righe: Riga[]): number {
   return righe.filter((r) => !r.stornata).reduce((t, r) => t + r.prezzo * r.qta, 0);
+}
+
+// --- Clienti registrati ----------------------------------------------------
+
+export interface Cliente {
+  id: number;
+  email: string;
+  nome: string;
+  telefono: string | null;
+  password: string;
+  marketing: number;
+  versione: number;
+  creato_il: string;
+}
+
+export function creaCliente(dati: {
+  email: string;
+  nome: string;
+  telefono: string | null;
+  password: string;
+  marketing: boolean;
+}): number | null {
+  try {
+    const { lastInsertRowid } = getDb()
+      .prepare(
+        'INSERT INTO clienti (email, nome, telefono, password, marketing) VALUES (?, ?, ?, ?, ?)'
+      )
+      .run(dati.email, dati.nome, dati.telefono, dati.password, dati.marketing ? 1 : 0);
+    return Number(lastInsertRowid);
+  } catch (e) {
+    if (e instanceof Error && /UNIQUE/.test(e.message)) return null;
+    throw e;
+  }
+}
+
+export function clientePerEmail(email: string): Cliente | undefined {
+  return getDb().prepare('SELECT * FROM clienti WHERE email = ?').get(email) as Cliente | undefined;
+}
+
+export function clientePerId(id: number): Cliente | undefined {
+  return getDb().prepare('SELECT * FROM clienti WHERE id = ?').get(id) as Cliente | undefined;
+}
+
+export function aggiornaProfilo(
+  id: number,
+  dati: { nome: string; telefono: string | null; marketing: boolean }
+): void {
+  getDb()
+    .prepare('UPDATE clienti SET nome = ?, telefono = ?, marketing = ? WHERE id = ?')
+    .run(dati.nome, dati.telefono, dati.marketing ? 1 : 0, id);
+}
+
+/** Cambia la password e invalida tutte le sessioni aperte. Restituisce la nuova versione. */
+export function impostaPassword(id: number, hash: string): number {
+  getDb()
+    .prepare('UPDATE clienti SET password = ?, versione = versione + 1 WHERE id = ?')
+    .run(hash, id);
+  return clientePerId(id)?.versione ?? 0;
+}
+
+/** Elimina l'account. Gli ordini restano (servono alla cassa) ma senza legame col cliente. */
+export function eliminaCliente(id: number): void {
+  const d = getDb();
+  d.prepare('UPDATE ordini SET cliente_id = NULL WHERE cliente_id = ?').run(id);
+  d.prepare('DELETE FROM clienti WHERE id = ?').run(id);
+}
+
+/** Ultimi ordini del cliente, righe stornate escluse. */
+export function storicoCliente(clienteId: number, limite = 20): Ordine[] {
+  const ordini = getDb()
+    .prepare(`SELECT * FROM ordini WHERE cliente_id = ? ORDER BY id DESC LIMIT ${Number(limite)}`)
+    .all(clienteId) as unknown as Omit<Ordine, 'righe'>[];
+  return caricaRighe(ordini, 'AND stornata = 0').filter((o) => o.righe.length > 0);
+}
+
+export function ordineDelCliente(ordineId: number, clienteId: number): Ordine | undefined {
+  const o = getDb()
+    .prepare('SELECT * FROM ordini WHERE id = ? AND cliente_id = ?')
+    .get(ordineId, clienteId) as Omit<Ordine, 'righe'> | undefined;
+  return o ? caricaRighe([o], 'AND stornata = 0')[0] : undefined;
 }

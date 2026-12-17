@@ -2,6 +2,8 @@
 import AppLayout from '../../../layouts/AppLayout.astro';
 import { MENU, formatPrezzo } from '../../../data/menu';
 import { tavoloValido } from '../../../lib/server/auth';
+import { clienteCorrente, ricordaTavolo } from '../../../lib/server/clienti';
+import { ordineDelCliente } from '../../../lib/server/db';
 
 export const prerender = false;
 
@@ -9,6 +11,20 @@ const tavolo = Number(Astro.params.tavolo);
 const k = Astro.params.k ?? '';
 const valido = tavoloValido(tavolo, k);
 if (!valido) Astro.response.status = 404;
+else ricordaTavolo(Astro.cookies, tavolo, k);
+
+const cliente = valido ? clienteCorrente(Astro.cookies) : null;
+const percorso = `/ordina/${tavolo}/${k}`;
+
+// ?riordina=ID: precompila il carrello con un ordine passato del cliente loggato.
+const riordinaId = Number(Astro.url.searchParams.get('riordina'));
+const precedente =
+  cliente && Number.isInteger(riordinaId) && riordinaId > 0
+    ? ordineDelCliente(riordinaId, cliente.id)
+    : undefined;
+const precompila = precedente
+  ? JSON.stringify(precedente.righe.map((r) => ({ id: r.voce_id, qta: r.qta })))
+  : '';
 
 const categorie = MENU.map((c) => ({
   ...c,
@@ -25,18 +41,35 @@ const categorie = MENU.map((c) => ({
         <p>Avvicina di nuovo il telefono al segnaposto o inquadra il QR del tuo tavolo.</p>
       </main>
     ) : (
-      <main id="app" data-tavolo={tavolo} data-k={k}>
+      <main id="app" data-tavolo={tavolo} data-k={k} data-precompila={precompila}>
         <header class="testata">
           <img src="/Logo.svg" alt="Chantilly" class="logo" />
           <div>
             <p class="sopra">Stai ordinando al</p>
             <h1>Tavolo {tavolo}</h1>
           </div>
-          <a href="#conto" class="vedi-ordinato" id="vedi-ordinato" hidden>
-            <span>Ordinato</span>
-            <strong id="ordinato-totale" />
-          </a>
+          <div class="testata-azioni">
+            <a href="#conto" class="vedi-ordinato" id="vedi-ordinato" hidden>
+              <span>Ordinato</span>
+              <strong id="ordinato-totale" />
+            </a>
+            {cliente ? (
+              <a class="profilo" href="/account">
+                Ciao {cliente.nome}
+              </a>
+            ) : (
+              <a class="profilo" href={`/account/accedi?next=${encodeURIComponent(percorso)}`}>
+                Accedi
+              </a>
+            )}
+          </div>
         </header>
+        {!cliente && (
+          <p class="invito-account">
+            <a href={`/account/registrati?next=${encodeURIComponent(percorso)}`}>Registrati</a> per
+            ritrovare i tuoi ordini e ripeterli con un tocco.
+          </p>
+        )}
 
         <nav class="categorie" aria-label="Categorie">
           {categorie.map((c) => (
@@ -303,7 +336,22 @@ const categorie = MENU.map((c) => ({
       }
     }
 
+    // Riordina dall'area clienti: carrello precompilato e riepilogo aperto.
+    try {
+      const pre = JSON.parse(app.dataset.precompila || '[]') as { id: string; qta: number }[];
+      for (const r of pre) {
+        if (infoVoce.has(r.id)) carrello.set(r.id, Math.min(20, (carrello.get(r.id) ?? 0) + r.qta));
+      }
+      if (pre.length) history.replaceState(null, '', location.pathname);
+    } catch {
+      /* dati non validi: carrello vuoto */
+    }
+
     aggiorna();
+    if (carrello.size > 0) {
+      dialog.showModal();
+      sopraTastiera();
+    }
     caricaConto();
     setInterval(() => document.visibilityState === 'visible' && caricaConto(), 20000);
   }
@@ -346,6 +394,39 @@ const categorie = MENU.map((c) => ({
   }
   .testata h1 {
     font-size: 1.9rem;
+  }
+  .testata > div:not(.testata-azioni) {
+    flex: 1;
+  }
+  .testata-azioni {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+  }
+  .profilo {
+    flex: none;
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--bordo);
+    background: var(--carta);
+    color: var(--testo);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .invito-account {
+    margin: 0 1.25rem 0.75rem;
+    font-size: 0.85rem;
+    color: var(--testo-2);
+  }
+  .invito-account a {
+    color: var(--oro-scuro);
+    font-weight: 600;
   }
   .categorie {
     position: sticky;

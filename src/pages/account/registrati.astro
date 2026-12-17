@@ -1,0 +1,66 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import { PASSWORD_MIN, clienteCorrente, destinazioneCliente } from '../../lib/server/clienti';
+
+export const prerender = false;
+
+const next = destinazioneCliente(Astro.url.searchParams.get('next'));
+if (clienteCorrente(Astro.cookies)) return Astro.redirect(next);
+
+const errori: Record<string, string> = {
+  dati: 'Inserisci nome ed email validi.',
+  password: `La password deve avere almeno ${PASSWORD_MIN} caratteri.`,
+  privacy: "Per registrarti devi accettare l'informativa privacy.",
+  esiste: 'Esiste già un account con questa email: accedi.',
+  troppi: 'Troppe registrazioni da questa rete. Riprova più tardi.',
+};
+const errore = errori[Astro.url.searchParams.get('e') ?? ''];
+---
+
+<AccountLayout title="Registrati">
+  <h1>Crea il tuo account</h1>
+  <p class="sotto">
+    Ritrovi i tuoi ordini e li ripeti con un tocco. A breve anche la raccolta punti.
+  </p>
+  {errore && <p class="avviso ko">{errore}</p>}
+  <form class="scheda modulo" method="post" action="/api/account/registrati">
+    <input type="hidden" name="next" value={next} />
+    <label>
+      Nome
+      <input name="nome" autocomplete="given-name" maxlength="60" required autofocus />
+    </label>
+    <label>
+      Email
+      <input name="email" type="email" autocomplete="email" required />
+    </label>
+    <label>
+      Telefono <span class="piccolo">(facoltativo)</span>
+      <input name="telefono" type="tel" autocomplete="tel" maxlength="20" />
+    </label>
+    <label>
+      Password <span class="piccolo">(almeno {PASSWORD_MIN} caratteri)</span>
+      <input
+        name="password"
+        type="password"
+        autocomplete="new-password"
+        minlength={PASSWORD_MIN}
+        required
+      />
+    </label>
+    <label class="spunta">
+      <input type="checkbox" name="privacy" required />
+      <span>
+        Ho letto l'<a href="/privacy" target="_blank">informativa privacy</a> e acconsento al trattamento
+        dei miei dati per gestire l'account.
+      </span>
+    </label>
+    <label class="spunta">
+      <input type="checkbox" name="marketing" />
+      <span>Voglio ricevere novità e promozioni del Chantilly (facoltativo).</span>
+    </label>
+    <button class="btn btn-oro" type="submit">Registrati</button>
+  </form>
+  <p class="alternativa">
+    Hai già un account? <a href={`/account/accedi?next=${encodeURIComponent(next)}`}>Accedi</a>
+  </p>
+</AccountLayout>

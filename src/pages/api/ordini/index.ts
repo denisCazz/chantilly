@@ -7,6 +7,7 @@ import {
   MAX_RIGHE,
 } from '../../../lib/server/db';
 import { tavoloValido } from '../../../lib/server/auth';
+import { clienteCorrente } from '../../../lib/server/clienti';
 import { errore, json, leggiJson, limitatore } from '../../../lib/server/http';
 
 export const prerender = false;
@@ -32,7 +33,7 @@ export const GET: APIRoute = ({ url }) => {
   });
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   const body = await leggiJson(request);
   if (!body) return errore('Richiesta non valida');
   const tavolo = Number(body.tavolo);
@@ -55,7 +56,7 @@ export const POST: APIRoute = async ({ request }) => {
   const note = typeof body.note === 'string' ? body.note.slice(0, 200) : undefined;
 
   try {
-    const id = creaOrdine(tavolo, pulite, note);
+    const id = creaOrdine(tavolo, pulite, note, clienteCorrente(cookies)?.id);
     return json({ ok: true, id }, 201);
   } catch (e) {
     return errore(e instanceof Error ? e.message : 'Errore');

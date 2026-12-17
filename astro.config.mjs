@@ -37,7 +37,7 @@ export default defineConfig({
       }
     }),
     sitemap({
-      filter: (page) => !/\/(comanda|cassa|staff|ordina)\b/.test(page),
+      filter: (page) => !/\/(comanda|cassa|staff|ordina|account)\b/.test(page),
     }),
     compressor({ gzip: true, brotli: true }),
   ],

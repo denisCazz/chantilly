@@ -1,0 +1,98 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+import StaffBar from '../../components/StaffBar.astro';
+import { ruoloCorrente } from '../../lib/server/auth';
+
+export const prerender = false;
+
+const ruolo = ruoloCorrente(Astro.cookies);
+if (!ruolo) return Astro.redirect('/staff/login?next=/cassa/clienti');
+if (ruolo !== 'cassa') return Astro.redirect('/comanda');
+---
+
+<AppLayout title="Clienti | Chantilly">
+  <StaffBar titolo="Clienti" attiva="clienti" ruolo={ruolo} />
+  <main class="clienti">
+    <section>
+      <h2>Password dimenticata</h2>
+      <p>
+        Inserisci l'email del cliente: viene generata una password temporanea da comunicargli. Le
+        sue sessioni aperte vengono chiuse; potrà cambiarla dal suo account.
+      </p>
+      <form id="reset">
+        <input name="email" type="email" placeholder="email@cliente.it" required />
+        <button class="btn" type="submit">Genera password</button>
+      </form>
+      <p class="esito" id="esito" hidden></p>
+    </section>
+  </main>
+</AppLayout>
+
+<script>
+  const form = document.getElementById('reset') as HTMLFormElement;
+  const esito = document.getElementById('esito')!;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = (form.elements.namedItem('email') as HTMLInputElement).value;
+    if (!confirm(`Generare una nuova password per ${email}?`)) return;
+    const res = await fetch('/api/cassa/clienti', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json().catch(() => ({}));
+    esito.hidden = false;
+    esito.className = res.ok ? 'esito ok' : 'esito ko';
+    esito.textContent = res.ok
+      ? `Password temporanea per ${data.nome}: ${data.password}`
+      : (data.errore ?? 'Errore');
+  });
+</script>
+
+<style>
+  .clienti {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 0 1.25rem;
+  }
+  section {
+    background: var(--carta);
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    padding: 1.5rem;
+  }
+  p {
+    color: var(--testo-2);
+    line-height: 1.5;
+  }
+  form {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  input {
+    flex: 1;
+    min-width: 220px;
+    font: inherit;
+    padding: 0.75rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--bordo);
+    background: var(--crema);
+    color: var(--testo);
+  }
+  .esito {
+    margin-top: 1rem;
+    padding: 0.9rem;
+    border-radius: 10px;
+    font-size: 1.1rem;
+  }
+  .esito.ok {
+    background: #e8f5e9;
+    color: var(--verde);
+    font-family: ui-monospace, monospace;
+  }
+  .esito.ko {
+    background: #fdecea;
+    color: var(--rosso);
+  }
+</style>

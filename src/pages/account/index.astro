@@ -1,0 +1,272 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import { CATALOGO, formatEuro } from '../../data/menu';
+import { storicoCliente, totaleRighe } from '../../lib/server/db';
+import { PASSWORD_MIN, clienteCorrente, tavoloRecente } from '../../lib/server/clienti';
+
+export const prerender = false;
+
+const cliente = clienteCorrente(Astro.cookies);
+if (!cliente) return Astro.redirect('/account/accedi');
+
+const tavolo = tavoloRecente(Astro.cookies);
+const ordini = storicoCliente(cliente.id);
+
+const messaggi: Record<string, [string, boolean]> = {
+  salvato: ['Profilo aggiornato.', true],
+  password: ['Password cambiata. Le altre sessioni sono state chiuse.', true],
+  nome: ['Il nome non può essere vuoto.', false],
+  attuale: ['Password attuale non corretta.', false],
+  corta: [`La nuova password deve avere almeno ${PASSWORD_MIN} caratteri.`, false],
+  errore: ['Qualcosa è andato storto, riprova.', false],
+};
+const messaggio = messaggi[Astro.url.searchParams.get('m') ?? ''];
+
+const data = (s: string) =>
+  new Date(s.replace(' ', 'T') + 'Z').toLocaleString('it-IT', {
+    timeZone: 'Europe/Rome',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+// Si può riordinare solo ciò che è ancora nel menu ordinabile.
+const riordinabile = (voceId: string) => {
+  const v = CATALOGO.get(voceId);
+  return !!v && v.ordinabile !== false;
+};
+---
+
+<AccountLayout title="Il mio account">
+  <form slot="testata" method="post" action="/api/account/esci">
+    <button class="btn btn-ghost" type="submit">Esci</button>
+  </form>
+
+  <h1>Ciao {cliente.nome}</h1>
+  <p class="sotto">Il tuo spazio al Chantilly.</p>
+
+  <section class="scheda veloce">
+    {
+      tavolo ? (
+        <>
+          <h2>Sei al tavolo {tavolo.tavolo}</h2>
+          <p>Ordina dal menu oppure ripeti uno dei tuoi ordini qui sotto.</p>
+          <a class="btn btn-oro" href={`/ordina/${tavolo.tavolo}/${tavolo.k}`}>
+            Apri il menu del tavolo
+          </a>
+        </>
+      ) : (
+        <>
+          <h2>Ordina veloce</h2>
+          <p>
+            Al tavolo <strong>avvicina il telefono al segnaposto</strong> o inquadra il QR code:
+            potrai ordinare dal menu o ripetere con un tocco un ordine che hai già fatto.
+          </p>
+        </>
+      )
+    }
+  </section>
+
+  <section class="scheda punti">
+    <div>
+      <h2>Raccolta punti</h2>
+      <p>Ogni consumazione ti farà guadagnare punti da trasformare in omaggi.</p>
+    </div>
+    <span class="presto">Presto disponibile</span>
+  </section>
+
+  <section class="scheda">
+    <h2>I miei ordini</h2>
+    {
+      ordini.length === 0 ? (
+        <p class="piccolo">
+          Non hai ancora ordini. Quando ordini dal tavolo da loggato, li ritrovi qui.
+        </p>
+      ) : (
+        <ul class="storico">
+          {ordini.map((o) => {
+            const ripetibile = o.righe.some((r) => riordinabile(r.voce_id));
+            return (
+              <li>
+                <div class="storico-testa">
+                  <span>
+                    {data(o.creato_il)} · Tavolo {o.tavolo}
+                  </span>
+                  <strong>{formatEuro(totaleRighe(o.righe))}</strong>
+                </div>
+                <p class="storico-righe">{o.righe.map((r) => `${r.qta}× ${r.nome}`).join(', ')}</p>
+                {tavolo && ripetibile ? (
+                  <a
+                    class="btn btn-ghost riordina"
+                    href={`/ordina/${tavolo.tavolo}/${tavolo.k}?riordina=${o.id}`}
+                  >
+                    Riordina al tavolo {tavolo.tavolo}
+                  </a>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+    {
+      !tavolo && ordini.length > 0 && (
+        <p class="piccolo">
+          Per riordinare, prima scansiona il QR o avvicina il telefono al tag del tuo tavolo.
+        </p>
+      )
+    }
+  </section>
+
+  <section class="scheda" id="profilo">
+    <h2>Profilo</h2>
+    {messaggio && <p class={`avviso ${messaggio[1] ? 'ok' : 'ko'}`}>{messaggio[0]}</p>}
+    <form class="modulo" method="post" action="/api/account/profilo">
+      <input type="hidden" name="azione" value="profilo" />
+      <label>
+        Email
+        <input value={cliente.email} disabled />
+      </label>
+      <label>
+        Nome
+        <input name="nome" value={cliente.nome} maxlength="60" required />
+      </label>
+      <label>
+        Telefono <span class="piccolo">(facoltativo)</span>
+        <input name="telefono" type="tel" value={cliente.telefono ?? ''} maxlength="20" />
+      </label>
+      <label class="spunta">
+        <input type="checkbox" name="marketing" checked={cliente.marketing === 1} />
+        <span>Voglio ricevere novità e promozioni del Chantilly.</span>
+      </label>
+      <button class="btn" type="submit">Salva</button>
+    </form>
+  </section>
+
+  <details class="scheda">
+    <summary>Cambia password</summary>
+    <form class="modulo" method="post" action="/api/account/profilo">
+      <input type="hidden" name="azione" value="password" />
+      <label>
+        Password attuale
+        <input name="attuale" type="password" autocomplete="current-password" required />
+      </label>
+      <label>
+        Nuova password
+        <input
+          name="nuova"
+          type="password"
+          autocomplete="new-password"
+          minlength={PASSWORD_MIN}
+          required
+        />
+      </label>
+      <button class="btn" type="submit">Cambia password</button>
+    </form>
+  </details>
+
+  <details class="scheda">
+    <summary>Elimina account</summary>
+    <form class="modulo" method="post" action="/api/account/profilo" id="elimina">
+      <input type="hidden" name="azione" value="elimina" />
+      <p class="piccolo">
+        Cancelliamo i tuoi dati personali. Gli ordini restano solo come vendite anonime.
+      </p>
+      <label>
+        Conferma con la password
+        <input name="conferma" type="password" autocomplete="current-password" required />
+      </label>
+      <button class="btn elimina" type="submit">Elimina definitivamente</button>
+    </form>
+  </details>
+</AccountLayout>
+
+<script>
+  document.getElementById('elimina')?.addEventListener('submit', (e) => {
+    if (!confirm('Eliminare definitivamente il tuo account?')) e.preventDefault();
+  });
+</script>
+
+<style>
+  .veloce p,
+  .punti p {
+    margin: 0 0 1rem;
+    color: var(--testo-2);
+    line-height: 1.45;
+  }
+  .veloce .btn {
+    display: inline-block;
+    text-decoration: none;
+  }
+  .veloce p:last-child {
+    margin-bottom: 0;
+  }
+  .punti {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: linear-gradient(135deg, #1c1a16, #2b261b);
+    border-color: #3a3222;
+    color: #f4f1ea;
+  }
+  .punti p {
+    margin: 0;
+    color: #c9bfa8;
+  }
+  .presto {
+    flex: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #111;
+    background: var(--oro);
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+  }
+  .storico {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .storico li {
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--bordo);
+  }
+  .storico li:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .storico-testa {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88rem;
+    color: var(--testo-2);
+  }
+  .storico-testa strong {
+    color: var(--testo);
+  }
+  .storico-righe {
+    margin: 0.3rem 0 0;
+    line-height: 1.4;
+  }
+  .riordina {
+    display: inline-block;
+    margin-top: 0.6rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+  summary {
+    font-family: 'Outfit', 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    cursor: pointer;
+  }
+  details[open] summary {
+    margin-bottom: 1rem;
+  }
+  .elimina {
+    background: var(--rosso) !important;
+  }
+</style>

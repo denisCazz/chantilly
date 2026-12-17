@@ -26,11 +26,11 @@ function pin(ruolo: Ruolo): string | undefined {
   return isProd ? undefined : ruolo === 'cassa' ? '2222' : '1111';
 }
 
-function firma(valore: string): string {
+export function firma(valore: string): string {
   return createHmac('sha256', segreto()).update(valore).digest('base64url');
 }
 
-function uguali(a: string, b: string): boolean {
+export function uguali(a: string, b: string): boolean {
   const ba = Buffer.from(a);
   const bb = Buffer.from(b);
   return ba.length === bb.length && timingSafeEqual(ba, bb);

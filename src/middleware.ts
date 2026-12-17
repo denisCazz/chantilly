@@ -14,6 +14,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (import.meta.env.PROD)
     h.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   const p = context.url.pathname;
-  if (/^\/(api|comanda|cassa|staff|ordina)(\/|$)/.test(p)) h.set('Cache-Control', 'no-store');
+  if (/^\/(api|comanda|cassa|staff|ordina|account)(\/|$)/.test(p))
+    h.set('Cache-Control', 'no-store');
   return res;
 });

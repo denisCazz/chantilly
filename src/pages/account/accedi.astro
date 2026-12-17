@@ -1,0 +1,41 @@
+---
+import AccountLayout from '../../layouts/AccountLayout.astro';
+import { clienteCorrente, destinazioneCliente } from '../../lib/server/clienti';
+
+export const prerender = false;
+
+const next = destinazioneCliente(Astro.url.searchParams.get('next'));
+if (clienteCorrente(Astro.cookies)) return Astro.redirect(next);
+
+const errori: Record<string, string> = {
+  credenziali: 'Email o password non corrette.',
+  troppi: 'Troppi tentativi. Riprova tra qualche minuto.',
+};
+const errore = errori[Astro.url.searchParams.get('e') ?? ''];
+const eliminato = Astro.url.searchParams.get('m') === 'eliminato';
+---
+
+<AccountLayout title="Accedi">
+  <h1>Bentornato</h1>
+  <p class="sotto">Accedi per ritrovare i tuoi ordini e riordinare al volo dal tavolo.</p>
+  {eliminato && <p class="avviso ok">Il tuo account è stato eliminato.</p>}
+  {errore && <p class="avviso ko">{errore}</p>}
+  <form class="scheda modulo" method="post" action="/api/account/accedi">
+    <input type="hidden" name="next" value={next} />
+    <label>
+      Email
+      <input name="email" type="email" autocomplete="email" required autofocus />
+    </label>
+    <label>
+      Password
+      <input name="password" type="password" autocomplete="current-password" required />
+    </label>
+    <button class="btn btn-oro" type="submit">Accedi</button>
+    <p class="piccolo">Password dimenticata? Chiedi in cassa: te ne daremo una temporanea.</p>
+  </form>
+  <p class="alternativa">
+    Non hai un account? <a href={`/account/registrati?next=${encodeURIComponent(next)}`}
+      >Registrati</a
+    >
+  </p>
+</AccountLayout>

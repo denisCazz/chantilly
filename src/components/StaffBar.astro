@@ -2,7 +2,7 @@
 import type { Ruolo } from '../lib/server/auth';
 export interface Props {
   titolo: string;
-  attiva: 'comanda' | 'cassa';
+  attiva: 'comanda' | 'cassa' | 'clienti';
   ruolo: Ruolo;
 }
 const { titolo, attiva, ruolo } = Astro.props;
@@ -15,9 +15,14 @@ const { titolo, attiva, ruolo } = Astro.props;
     <a href="/comanda" class={attiva === 'comanda' ? 'attivo' : ''}>Comanda</a>
     {
       ruolo === 'cassa' && (
-        <a href="/cassa" class={attiva === 'cassa' ? 'attivo' : ''}>
-          Cassa
-        </a>
+        <>
+          <a href="/cassa" class={attiva === 'cassa' ? 'attivo' : ''}>
+            Cassa
+          </a>
+          <a href="/cassa/clienti" class={attiva === 'clienti' ? 'attivo' : ''}>
+            Clienti
+          </a>
+        </>
       )
     }
     <form method="post" action="/api/staff/login">
