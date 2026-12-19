@@ -8,8 +8,9 @@ import { ordineDelCliente } from '../../../lib/server/db';
 export const prerender = false;
 
 // Per ora i segnaposti (QR e NFC) portano al menu: gli ordini dal tavolo sono
-// sospesi. Redirect temporaneo (302), così per riattivarli basta togliere questa riga.
-return Astro.redirect('/menu/', 302);
+// sospesi. Redirect temporaneo (302): per riattivarli basta mettere `false`.
+const SEGNAPOSTI_AL_MENU: boolean = true;
+if (SEGNAPOSTI_AL_MENU) return Astro.redirect('/menu/', 302);
 
 const tavolo = Number(Astro.params.tavolo);
 const k = Astro.params.k ?? '';
