@@ -285,11 +285,19 @@ function crocini(page) {
   const opt = { thickness: 0.3, color: NERO };
   for (const x of xs) {
     page.drawLine({ start: { x, y: Y0 - stacco }, end: { x, y: Y0 - stacco - lung }, ...opt });
-    page.drawLine({ start: { x, y: ys[3] + stacco }, end: { x, y: ys[3] + stacco + lung }, ...opt });
+    page.drawLine({
+      start: { x, y: ys[3] + stacco },
+      end: { x, y: ys[3] + stacco + lung },
+      ...opt,
+    });
   }
   for (const y of ys) {
     page.drawLine({ start: { x: X0 - stacco, y }, end: { x: X0 - stacco - lung, y }, ...opt });
-    page.drawLine({ start: { x: xs[3] + stacco, y }, end: { x: xs[3] + stacco + lung, y }, ...opt });
+    page.drawLine({
+      start: { x: xs[3] + stacco, y },
+      end: { x: xs[3] + stacco + lung, y },
+      ...opt,
+    });
   }
 }
 
@@ -320,6 +328,6 @@ if (values.formato === 'a5') {
 await writeFile(values.out, await pdf.save());
 console.log(
   `Creato ${values.out}: tavoli ${primo}-${ultimo}, formato ${values.formato}, ` +
-    `${pdf.getPageCount()} pagine (fronte/retro alternati)`,
+    `${pdf.getPageCount()} pagine (fronte/retro alternati)`
 );
 for (const t of tavoli) console.log(`  Tavolo ${String(t).padStart(2)}  ${urlTavolo(t)}`);

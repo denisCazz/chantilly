@@ -5,186 +5,208 @@ import ThemeManager from '../components/ThemeManager.astro';
 import '../styles/global.css';
 
 export interface Props {
-	title: string;
-	description?: string;
+  title: string;
+  description?: string;
 }
 
 const {
-	title,
-	description = "Bar Chantilly Carmagnola - Caffè di qualità, tabaccheria, punto Sisal, ricariche telefoniche. Viale Barbaroux 68, Carmagnola TO. Aperto 7 giorni su 7."
+  title,
+  description = 'Bar Chantilly Carmagnola - Caffè di qualità, tabaccheria, punto Sisal, ricariche telefoniche. Viale Barbaroux 68, Carmagnola TO. Aperto 7 giorni su 7.',
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? new URL('https://bartabacchichantilly.it');
 const canonicalUrl = new URL(Astro.url.pathname, siteOrigin);
 const ogImageUrl = new URL('/favicon.ico', siteOrigin).href;
-const fontsHref = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;700&display=swap';
+const fontsHref =
+  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;700&display=swap';
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it" class="scroll-smooth">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="description" content={description} />
-		<meta name="keywords" content="bar carmagnola, tabaccheria carmagnola, caffè carmagnola, punto sisal, ricariche telefoniche, viale barbaroux" />
-		<meta name="author" content="Bar Chantilly" />
-		<meta name="robots" content="index, follow" />
-		<meta name="generator" content={Astro.generator} />
-		<meta name="theme-color" content="#2e7d32" />
-		<meta name="msapplication-navbutton-color" content="#2e7d32" />
-		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-		<link rel="canonical" href={canonicalUrl} />		<!-- Open Graph -->
-		<meta property="og:title" content={title} />
-		<meta property="og:description" content={description} />
-		<meta property="og:type" content="website" />
-		<meta property="og:url" content={canonicalUrl.href} />
-		<meta property="og:image" content={ogImageUrl} />
-		<meta property="og:site_name" content="Bar Tabacchi Chantilly" />
-		<meta property="og:locale" content="it_IT" />
-		
-		<!-- Twitter Card -->
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={title} />
-		<meta name="twitter:description" content={description} />
-		<meta name="twitter:image" content={ogImageUrl} />
-		
-		<!-- Local Business Schema -->
-		<script is:inline type="application/ld+json">
-		{
-			"@context": "https://schema.org",
-			"@type": "BarOrPub",
-			"name": "Bar Chantilly",
-			"url": "https://bartabacchichantilly.it",
-			"address": {
-				"@type": "PostalAddress",
-				"streetAddress": "Viale Barbaroux, 68",
-				"addressLocality": "Carmagnola",
-				"addressRegion": "TO",
-				"postalCode": "10022",
-				"addressCountry": "IT"
-			},
-			"telephone": "+39069066222",
-			"openingHoursSpecification": [
-				{
-					"@type": "OpeningHoursSpecification",
-					"dayOfWeek": ["Monday", "Tuesday", "Thursday", "Friday", "Saturday", "Sunday"],
-					"opens": "07:00",
-					"closes": "22:00"
-				},
-				{
-					"@type": "OpeningHoursSpecification",
-					"dayOfWeek": "Wednesday",
-					"opens": "00:00",
-					"closes": "00:00",
-					"validFrom": "2024-01-01",
-					"validThrough": "2025-12-31"
-				}
-			],
-			"servedCuisine": "Caffè",
-			"priceRange": "€",
-			"image": "https://bartabacchichantilly.it/favicon.ico",
-			"geo": {
-				"@type": "GeoCoordinates",
-				"latitude": "44.850876",
-				"longitude": "7.861042"
-			},
-			"aggregateRating": {
-				"@type": "AggregateRating",
-				"ratingValue": "4.8",
-				"reviewCount": "127"
-			}
-		}
-		</script>
-		
-		<!-- Favicon -->
-		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
-		<link rel="canonical" href={canonicalUrl.href} />
-		<link rel="alternate" hreflang="it" href={canonicalUrl.href} />
-		
-		<!-- Fonts -->
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link rel="preload" as="style" href={fontsHref} />
-		<link rel="stylesheet" href={fontsHref} media="print" onload="this.media='all'">
-		<noscript>
-			<link rel="stylesheet" href={fontsHref} />
-		</noscript>
-		
-		<title>{title}</title>
-		<script is:inline defer src="https://umami.bitora.it/script.js" data-website-id="e18fa9b2-d92d-4aa6-8a87-90f049277142"></script>
-		
-		<ThemeManager />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<slot />
-		</main>
-		<Footer />
-	</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta
+      name="keywords"
+      content="bar carmagnola, tabaccheria carmagnola, caffè carmagnola, punto sisal, ricariche telefoniche, viale barbaroux"
+    />
+    <meta name="author" content="Bar Chantilly" />
+    <meta name="robots" content="index, follow" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#2e7d32" />
+    <meta name="msapplication-navbutton-color" content="#2e7d32" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="canonical" href={canonicalUrl} />
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:site_name" content="Bar Tabacchi Chantilly" />
+    <meta property="og:locale" content="it_IT" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Local Business Schema -->
+    <script is:inline type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BarOrPub",
+        "name": "Bar Chantilly",
+        "url": "https://bartabacchichantilly.it",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Viale Barbaroux, 68",
+          "addressLocality": "Carmagnola",
+          "addressRegion": "TO",
+          "postalCode": "10022",
+          "addressCountry": "IT"
+        },
+        "telephone": "+39069066222",
+        "openingHoursSpecification": [
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "07:00",
+            "closes": "22:00"
+          },
+          {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Wednesday",
+            "opens": "00:00",
+            "closes": "00:00",
+            "validFrom": "2024-01-01",
+            "validThrough": "2025-12-31"
+          }
+        ],
+        "servedCuisine": "Caffè",
+        "priceRange": "€",
+        "image": "https://bartabacchichantilly.it/favicon.ico",
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": "44.850876",
+          "longitude": "7.861042"
+        },
+        "aggregateRating": {
+          "@type": "AggregateRating",
+          "ratingValue": "4.8",
+          "reviewCount": "127"
+        }
+      }
+    </script>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <link rel="alternate" hreflang="it" href={canonicalUrl.href} />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preload" as="style" href={fontsHref} />
+    <link rel="stylesheet" href={fontsHref} media="print" onload="this.media='all'" />
+    <noscript>
+      <link rel="stylesheet" href={fontsHref} />
+    </noscript>
+
+    <title>{title}</title>
+    <script
+      is:inline
+      defer
+      src="https://umami.bitora.it/script.js"
+      data-website-id="e18fa9b2-d92d-4aa6-8a87-90f049277142"></script>
+
+    <ThemeManager />
+  </head>
+  <body>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+  </body>
 </html>
 
 <style is:global>
-	:root {
-		--font-heading: 'Outfit', sans-serif;
-		--font-body: 'Inter', sans-serif;
-	}
+  :root {
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Inter', sans-serif;
+  }
 
-	html {
-		scroll-behavior: smooth;
-	}
+  html {
+    scroll-behavior: smooth;
+  }
 
-	body {
-		font-family: var(--font-body);
-		background-color: var(--color-background);
-		color: var(--color-text);
-		transition: background-color 0.3s ease, color 0.3s ease;
-		position: relative;
-	}
+  body {
+    font-family: var(--font-body);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+    position: relative;
+  }
 
-	/* Noise Texture Overlay */
-	body::before {
-		content: "";
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		pointer-events: none;
-		z-index: 9999;
-		opacity: 0.03;
-		background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-	}
+  /* Noise Texture Overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  }
 
-	/* Custom Scrollbar */
-	::-webkit-scrollbar {
-		width: 10px;
-	}
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
 
-	::-webkit-scrollbar-track {
-		background: var(--color-background);
-	}
+  ::-webkit-scrollbar-track {
+    background: var(--color-background);
+  }
 
-	::-webkit-scrollbar-thumb {
-		background: #2e7d32; /* Green accent */
-		border-radius: 5px;
-	}
+  ::-webkit-scrollbar-thumb {
+    background: #2e7d32; /* Green accent */
+    border-radius: 5px;
+  }
 
-	::-webkit-scrollbar-thumb:hover {
-		background: #1b5e20;
-	}
+  ::-webkit-scrollbar-thumb:hover {
+    background: #1b5e20;
+  }
 
-	/* Fade In Animation */
-	@keyframes fadeIn {
-		from { opacity: 0; transform: translateY(10px); }
-		to { opacity: 1; transform: translateY(0); }
-	}
+  /* Fade In Animation */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 
-	main {
-		animation: fadeIn 0.8s ease-out;
-	}
+  main {
+    animation: fadeIn 0.8s ease-out;
+  }
 
-	h1, h2, h3, h4, h5, h6 {
-		font-family: var(--font-heading);
-	}
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
 </style>

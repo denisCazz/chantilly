@@ -3,6 +3,7 @@
 ## 🎯 Panoramica del Progetto
 
 Il sito web del **Bar Tabaccheria Chantilly** è stato realizzato con **Astro 5+** per garantire:
+
 - **Performance ottimali** (caricamento veloce)
 - **SEO ottimizzato** (indicizzazione sui motori di ricerca)
 - **Accessibilità completa** (utilizzabile da tutti)
@@ -44,13 +45,16 @@ chanty/
 ## 🚀 Come Avviare il Sito
 
 ### Sviluppo Locale
+
 ```bash
 cd /path/to/chanty
 npm run dev
 ```
+
 Il sito sarà disponibile su: `http://localhost:4321`
 
 ### Build di Produzione
+
 ```bash
 npm run build
 npm run preview
@@ -61,6 +65,7 @@ npm run preview
 ## 📱 Pagine e Funzionalità
 
 ### 🏠 **Homepage** (`/`)
+
 - **Hero Section**: Benvenuto accogliente
 - **Chi Siamo**: Presentazione del bar
 - **Servizi**: Tutti i servizi offerti
@@ -70,6 +75,7 @@ npm run preview
 - **Contatti**: Mappa e informazioni
 
 ### 🍽️ **Menu Digitale** (`/menu/`)
+
 - **Design dedicato** ottimizzato per mobile
 - **Categorie organizzate**: Caffetteria, Bevande, Snack, Dolci
 - **Prezzi aggiornati** facilmente modificabili
@@ -81,36 +87,46 @@ npm run preview
 ## 🎨 Personalizzazione
 
 ### Colori del Brand
+
 I colori sono definiti in `/src/layouts/Layout.astro`:
+
 ```css
 :root {
-  --color-primary: #1a1a1a;    /* Nero elegante */
-  --color-secondary: #333333;  /* Grigio scuro */
-  --color-accent: #ffd700;     /* Oro */
-  --color-warm: #fffef7;       /* Crema chiaro */
+  --color-primary: #1a1a1a; /* Nero elegante */
+  --color-secondary: #333333; /* Grigio scuro */
+  --color-accent: #ffd700; /* Oro */
+  --color-warm: #fffef7; /* Crema chiaro */
 }
 ```
 
 ### Modifica Contenuti
 
 #### ✏️ **Aggiornare Menu e Prezzi**
+
 File: `/src/pages/menu/index.astro`
+
 - Modifica le sezioni `menu-category`
 - Aggiorna `item-name`, `item-description`, `item-price`
 
 #### ⏰ **Cambiare Orari**
+
 File: `/src/components/Hours.astro`
+
 - Modifica la sezione `hours-row`
 - Evidenzia i giorni chiusi con classe `closed`
 
 #### 📞 **Aggiornare Contatti**
+
 File: `/src/components/Contact.astro`
+
 - Numero telefono: cerca `tel:+390112966215`
 - Indirizzo: modifica `Viale Barbaroux, 68`
 - Mappa: aggiorna l'URL dell'iframe
 
 #### ⭐ **Modificare Recensioni**
+
 File: `/src/components/Reviews.astro`
+
 - Aggiungi/rimuovi `review-card`
 - Mantieni il formato con `review-text` e `review-author`
 
@@ -119,17 +135,20 @@ File: `/src/components/Reviews.astro`
 ## 📱 Tag NFC e QR Code
 
 ### Setup per Tag NFC
+
 1. **Apri** `qr-generator.html` nel browser
 2. **Genera** il QR Code per `https://bar-chantilly.it/menu/`
 3. **Programma** i tag NFC con l'URL del menu
 4. **Posiziona** i tag sui tavoli del bar
 
 ### URL da programmare nei tag:
+
 ```
 https://bar-chantilly.it/menu/
 ```
 
 ### Vantaggi del Menu Digitale:
+
 - ✅ Accesso immediato senza app
 - ✅ Sempre aggiornato
 - ✅ Funziona su qualsiasi smartphone
@@ -141,17 +160,20 @@ https://bar-chantilly.it/menu/
 ## 🔧 Manutenzione
 
 ### Aggiornamenti Regolari
+
 - **Menu**: Controlla prezzi mensilmente
 - **Orari**: Aggiorna per festività
 - **Recensioni**: Aggiungi nuove testimonianze
 - **Offerte**: Modifica promozioni stagionali
 
 ### SEO e Performance
+
 - **Sitemap**: Aggiorna `/public/sitemap.xml` per nuove pagine
 - **Meta tag**: Modifica descriptions in `Layout.astro`
 - **Immagini**: Ottimizza dimensioni per velocità
 
 ### Backup
+
 ```bash
 # Backup del codice
 git add .
@@ -167,11 +189,13 @@ git push
 ## 🌐 Deploy e Hosting
 
 ### Opzioni Consigliate:
+
 1. **Netlify** (gratuito) - Collegamento diretto da Git
 2. **Vercel** (gratuito) - Deploy automatico
 3. **GitHub Pages** (gratuito) - Per repository pubblici
 
 ### Processo di Deploy:
+
 ```bash
 npm run build
 # Upload cartella /dist/ al provider hosting
@@ -182,12 +206,14 @@ npm run build
 ## 📊 Analytics e Monitoraggio
 
 ### Metriche da Monitorare:
+
 - **Visite totali** e pagine viste
 - **Tempo di permanenza** sulla pagina menu
 - **Dispositivi utilizzati** (mobile vs desktop)
 - **Orari di maggior traffico**
 
 ### Tools Consigliati:
+
 - **Google Analytics 4** per statistiche dettagliate
 - **Google Search Console** per SEO
 - **PageSpeed Insights** per performance
@@ -199,6 +225,7 @@ npm run build
 ### Problemi Comuni:
 
 #### Il sito non si carica
+
 ```bash
 # Verifica dipendenze
 npm install
@@ -208,6 +235,7 @@ npm run dev
 ```
 
 #### Errori di build
+
 ```bash
 # Pulisci cache
 rm -rf node_modules dist .astro
@@ -216,6 +244,7 @@ npm run build
 ```
 
 #### Menu non aggiornato
+
 - Controlla modifiche in `/src/pages/menu/index.astro`
 - Verifica sintassi HTML
 - Ribuilld: `npm run build`
@@ -225,11 +254,13 @@ npm run build
 ## 📞 Supporto Tecnico
 
 ### Contatti per Assistenza:
+
 - **Sviluppatore**: [info tecnico]
 - **Hosting**: [provider dettagli]
 - **Dominio**: [registrar info]
 
 ### File di Log:
+
 - Errori build: Console del terminale
 - Errori runtime: DevTools del browser (F12)
 
@@ -238,6 +269,7 @@ npm run build
 ## 🔒 Sicurezza
 
 ### Best Practices:
+
 - ✅ **HTTPS obbligatorio** per tutti i domini
 - ✅ **Backup regolari** del codice
 - ✅ **Aggiornamenti** dipendenze periodici
@@ -248,6 +280,7 @@ npm run build
 ## 📈 Roadmap Future
 
 ### Possibili Miglioramenti:
+
 - 🎯 **Sistema prenotazioni** online
 - 🎯 **Galleria foto** prodotti
 - 🎯 **Newsletter** per offerte
@@ -256,5 +289,5 @@ npm run build
 
 ---
 
-*📝 Ultimo aggiornamento: 5 Luglio 2025*
-*✨ Realizzato con Astro 5+ per Bar Tabaccheria Chantilly*
+_📝 Ultimo aggiornamento: 5 Luglio 2025_
+_✨ Realizzato con Astro 5+ per Bar Tabaccheria Chantilly_

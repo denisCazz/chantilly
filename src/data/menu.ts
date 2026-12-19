@@ -108,7 +108,12 @@ export const MENU: MenuCategory[] = [
     reparto: 'caffetteria',
     colonna: 2,
     voci: [
-      { id: 'calice-prosecco', nome: 'Calice di prosecco', nota: 'Itinera prima classe', prezzo: 400 },
+      {
+        id: 'calice-prosecco',
+        nome: 'Calice di prosecco',
+        nota: 'Itinera prima classe',
+        prezzo: 400,
+      },
       {
         id: 'calice-bianco',
         nome: 'Calice di bianco fermo',

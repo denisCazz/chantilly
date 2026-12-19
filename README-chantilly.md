@@ -47,6 +47,7 @@ npm run preview
 ## 📱 Responsive Design
 
 Il sito è ottimizzato per:
+
 - **Mobile** (320px+)
 - **Tablet** (768px+)
 - **Desktop** (1024px+)
@@ -55,18 +56,21 @@ Il sito è ottimizzato per:
 ## 🎨 Design System
 
 ### Colori
+
 - **Primario**: #1a1a1a (Nero elegante)
 - **Secondario**: #333333 (Grigio scuro)
 - **Accent**: #ffd700 (Oro)
 - **Caldo**: #fffef7 (Crema chiaro)
 
 ### Tipografia
+
 - **Heading**: Playfair Display (serif elegante)
 - **Body**: Inter (sans-serif leggibile)
 
 ## 📞 Informazioni Bar
 
 **Bar Tabaccheria Chantilly**
+
 - 📍 Viale Barbaroux, 68 - 10022 Carmagnola (TO)
 - ☎️ 011 296 6215
 - 🕐 Lun-Sab: 07:00-19:30 | Dom: 08:00-13:00 | Mer: Chiuso
@@ -74,6 +78,7 @@ Il sito è ottimizzato per:
 ## 🔧 Personalizzazioni
 
 Il sito può essere facilmente personalizzato modificando:
+
 - **Colori**: `/src/layouts/Layout.astro` (CSS custom properties)
 - **Contenuti**: File componenti in `/src/components/`
 - **Menu e prezzi**: `/src/components/Menu.astro`
@@ -87,11 +92,11 @@ Progetto realizzato per Bar Tabaccheria Chantilly - Tutti i diritti riservati.
 
 Il sito è statico, tranne queste pagine servite dal server Node (Astro + `@astrojs/node`, database SQLite):
 
-| Pagina | Chi | Cosa fa |
-| --- | --- | --- |
-| `/ordina/<tavolo>/<chiave>` | Clienti (QR / NFC sul segnaposto) | Sceglie dal menu e invia l'ordine; vede il proprio conto |
-| `/comanda` | Staff (PIN comanda o cassa) | Ordini da preparare, filtrabili Caffetteria/Bar e Cucina, tasto "Pronto" |
-| `/cassa` | Cassa (PIN cassa) | Conto di ogni tavolo, storno righe, "Conto pagato" chiude il tavolo |
+| Pagina                      | Chi                               | Cosa fa                                                                  |
+| --------------------------- | --------------------------------- | ------------------------------------------------------------------------ |
+| `/ordina/<tavolo>/<chiave>` | Clienti (QR / NFC sul segnaposto) | Sceglie dal menu e invia l'ordine; vede il proprio conto                 |
+| `/comanda`                  | Staff (PIN comanda o cassa)       | Ordini da preparare, filtrabili Caffetteria/Bar e Cucina, tasto "Pronto" |
+| `/cassa`                    | Cassa (PIN cassa)                 | Conto di ogni tavolo, storno righe, "Conto pagato" chiude il tavolo      |
 
 - Menu e prezzi: **solo** in `src/data/menu.ts` (li usano sia `/menu` sia gli ordini). Il campo `reparto` della categoria decide se va in cucina o in caffetteria.
 - Segnaposti: `node --env-file=.env scripts/segnaposti.mjs --a 30` crea `segnaposti-tavoli.pdf` (4 per A4, fronte/retro con spazio per l'adesivo NFC; `--formato a5` per un A5 per pagina) e stampa gli URL da scrivere nei tag NFC.
