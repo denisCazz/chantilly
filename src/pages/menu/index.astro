@@ -7,368 +7,375 @@ import { Icon } from 'astro-icon/components';
 import { MENU, formatPrezzo } from '../../data/menu';
 ---
 
-<Layout 
-	title="Menu | Bar Chantilly" 
-	description="Scopri il nostro menu completo: dalla caffetteria alle bevande, snack e servizi di tabaccheria. Qualità e convenienza nel cuore di Carmagnola."
+<Layout
+  title="Menu | Bar Chantilly"
+  description="Scopri il nostro menu completo: dalla caffetteria alle bevande, snack e servizi di tabaccheria. Qualità e convenienza nel cuore di Carmagnola."
 >
-	<!-- Skip link for accessibility -->
-	<a href="#main" class="skip-link">Vai al contenuto principale</a>
-	
-	<Header />
+  <!-- Skip link for accessibility -->
+  <a href="#main" class="skip-link">Vai al contenuto principale</a>
 
-	<main id="main" class="menu-page">
-		<div class="container">
-			<Breadcrumbs items={[{ label: 'Menu' }]} />
-		</div>
-		<section class="menu-hero">
-			<div class="container">
-				<div class="hero-content">
-					<h1 class="hero-title">Il Nostro Menu</h1>
-					<p class="hero-subtitle">Caffè di qualità, snack freschi e tutto quello che serve per la tua giornata.</p>
-					<div class="search-container">
-						<input 
-							type="text" 
-							id="menu-search" 
-							placeholder="🔍 Cerca nel menu..." 
-							class="search-input"
-						/>
-					</div>
-				</div>
-			</div>
-		</section>
+  <Header />
 
-		<section class="menu-grid">
-			<div class="container">
-				<div class="menu-columns">
-					{[1, 2].map((col) => (
-						<div class="menu-column">
-							{MENU.filter((c) => c.colonna === col).map((cat) => (
-								<div class="category-card">
-									<h2 class="category-title">
-										<Icon name={cat.icona} />
-										{cat.titolo}
-									</h2>
-									<ul class="menu-items">
-										{cat.voci.map((v) => (
-											<li class="menu-item">
-												<span class="item-name">
-													{v.nome}
-													{v.nota && <span class="item-note">{v.nota}</span>}
-												</span>
-												<span class="item-dots"></span>
-												<span class="item-price">{formatPrezzo(v)}</span>
-											</li>
-										))}
-									</ul>
-								</div>
-							))}
-						</div>
-					))}
-				</div>
-			</div>
-		</section>
-	</main>
-	<Scripts />
-	
-	<script>
-		document.addEventListener('DOMContentLoaded', function() {
-			const searchInput = document.getElementById('menu-search') as HTMLInputElement;
-			const categoryCards = document.querySelectorAll('.category-card');
-			
-			if (!searchInput) return;
-			
-			searchInput.addEventListener('input', function() {
-				const searchTerm = searchInput.value.toLowerCase().trim();
-				
-				categoryCards.forEach(card => {
-					const categoryTitleElement = card.querySelector('.category-title');
-					if (!categoryTitleElement) return;
-					
-					const categoryTitle = categoryTitleElement.textContent?.toLowerCase() || '';
-					const menuItems = card.querySelectorAll('.menu-item');
-					let hasVisibleItems = false;
-					
-					// Se il termine di ricerca è vuoto, mostra tutto
-					if (searchTerm === '') {
-						(card as HTMLElement).style.display = 'block';
-						menuItems.forEach(item => {
-							(item as HTMLElement).style.display = 'flex';
-						});
-						return;
-					}
-					
-					// Controlla se il titolo della categoria corrisponde
-					const categoryMatches = categoryTitle.includes(searchTerm);
-					
-					menuItems.forEach(item => {
-						const itemNameElement = item.querySelector('.item-name');
-						if (!itemNameElement) return;
-						
-						const itemName = itemNameElement.textContent?.toLowerCase() || '';
-						const itemMatches = itemName.includes(searchTerm);
-						
-						if (itemMatches || categoryMatches) {
-							(item as HTMLElement).style.display = 'flex';
-							hasVisibleItems = true;
-						} else {
-							(item as HTMLElement).style.display = 'none';
-						}
-					});
-					
-					// Mostra/nascondi la categoria in base ai risultati
-					(card as HTMLElement).style.display = hasVisibleItems || categoryMatches ? 'block' : 'none';
-				});
-			});
-		});
-	</script>
+  <main id="main" class="menu-page">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Menu' }]} />
+    </div>
+    <section class="menu-hero">
+      <div class="container">
+        <div class="hero-content">
+          <h1 class="hero-title">Il Nostro Menu</h1>
+          <p class="hero-subtitle">
+            Caffè di qualità, snack freschi e tutto quello che serve per la tua giornata.
+          </p>
+          <div class="search-container">
+            <input
+              type="text"
+              id="menu-search"
+              placeholder="🔍 Cerca nel menu..."
+              class="search-input"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="menu-grid">
+      <div class="container">
+        <div class="menu-columns">
+          {
+            [1, 2].map((col) => (
+              <div class="menu-column">
+                {MENU.filter((c) => c.colonna === col).map((cat) => (
+                  <div class="category-card">
+                    <h2 class="category-title">
+                      <Icon name={cat.icona} />
+                      {cat.titolo}
+                    </h2>
+                    <ul class="menu-items">
+                      {cat.voci.map((v) => (
+                        <li class="menu-item">
+                          <span class="item-name">
+                            {v.nome}
+                            {v.nota && <span class="item-note">{v.nota}</span>}
+                          </span>
+                          <span class="item-dots" />
+                          <span class="item-price">{formatPrezzo(v)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </main>
+  <Scripts />
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const searchInput = document.getElementById('menu-search') as HTMLInputElement;
+      const categoryCards = document.querySelectorAll('.category-card');
+
+      if (!searchInput) return;
+
+      searchInput.addEventListener('input', function () {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+
+        categoryCards.forEach((card) => {
+          const categoryTitleElement = card.querySelector('.category-title');
+          if (!categoryTitleElement) return;
+
+          const categoryTitle = categoryTitleElement.textContent?.toLowerCase() || '';
+          const menuItems = card.querySelectorAll('.menu-item');
+          let hasVisibleItems = false;
+
+          // Se il termine di ricerca è vuoto, mostra tutto
+          if (searchTerm === '') {
+            (card as HTMLElement).style.display = 'block';
+            menuItems.forEach((item) => {
+              (item as HTMLElement).style.display = 'flex';
+            });
+            return;
+          }
+
+          // Controlla se il titolo della categoria corrisponde
+          const categoryMatches = categoryTitle.includes(searchTerm);
+
+          menuItems.forEach((item) => {
+            const itemNameElement = item.querySelector('.item-name');
+            if (!itemNameElement) return;
+
+            const itemName = itemNameElement.textContent?.toLowerCase() || '';
+            const itemMatches = itemName.includes(searchTerm);
+
+            if (itemMatches || categoryMatches) {
+              (item as HTMLElement).style.display = 'flex';
+              hasVisibleItems = true;
+            } else {
+              (item as HTMLElement).style.display = 'none';
+            }
+          });
+
+          // Mostra/nascondi la categoria in base ai risultati
+          (card as HTMLElement).style.display =
+            hasVisibleItems || categoryMatches ? 'block' : 'none';
+        });
+      });
+    });
+  </script>
 </Layout>
 
 <style>
-	.skip-link {
-		position: absolute;
-		top: -40px;
-		left: 0;
-		background: #000;
-		color: white;
-		padding: 8px;
-		z-index: 100;
-		transition: top 0.3s;
-	}
+  .skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: #000;
+    color: white;
+    padding: 8px;
+    z-index: 100;
+    transition: top 0.3s;
+  }
 
-	.skip-link:focus {
-		top: 0;
-	}
+  .skip-link:focus {
+    top: 0;
+  }
 
-	.menu-page {
-		background-color: var(--color-bg-light);
-	}
-	[data-theme="dark"] .menu-page {
-		background-color: var(--color-bg-dark);
-	}
+  .menu-page {
+    background-color: var(--color-bg-light);
+  }
+  [data-theme='dark'] .menu-page {
+    background-color: var(--color-bg-dark);
+  }
 
-	/* Hero Menu Section */
-	.menu-hero {
-		padding: 6rem 2rem;
-		text-align: center;
-		background-color: var(--color-bg-offset);
-		border-bottom: 1px solid var(--color-border);
-	}
-	[data-theme="dark"] .menu-hero {
-		background-color: var(--color-bg-dark-offset);
-	}
+  /* Hero Menu Section */
+  .menu-hero {
+    padding: 6rem 2rem;
+    text-align: center;
+    background-color: var(--color-bg-offset);
+    border-bottom: 1px solid var(--color-border);
+  }
+  [data-theme='dark'] .menu-hero {
+    background-color: var(--color-bg-dark-offset);
+  }
 
-	.menu-hero .hero-title {
-		font-size: clamp(2.5rem, 5vw, 3.5rem);
-		font-weight: 600;
-		color: var(--color-primary);
-		margin-bottom: 0.5rem;
-	}
+  .menu-hero .hero-title {
+    font-size: clamp(2.5rem, 5vw, 3.5rem);
+    font-weight: 600;
+    color: var(--color-primary);
+    margin-bottom: 0.5rem;
+  }
 
-	.menu-hero .hero-subtitle {
-		font-size: clamp(1rem, 2.5vw, 1.25rem);
-		color: var(--color-text-offset);
-		max-width: 600px;
-		margin: 0 auto 2rem;
-	}
-	
-	.search-container {
-		max-width: 400px;
-		margin: 0 auto;
-	}
-	
-	.search-input {
-		width: 100%;
-		padding: 1rem 1.5rem;
-		font-size: 1rem;
-		border: 2px solid var(--color-border);
-		border-radius: 50px;
-		background: var(--color-bg);
-		color: var(--color-text);
-		transition: all 0.3s ease;
-		outline: none;
-	}
-	
-	.search-input:focus {
-		border-color: #4caf50;
-		box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
-		transform: translateY(-2px);
-	}
-	
-	.search-input::placeholder {
-		color: var(--color-text-secondary);
-	}
+  .menu-hero .hero-subtitle {
+    font-size: clamp(1rem, 2.5vw, 1.25rem);
+    color: var(--color-text-offset);
+    max-width: 600px;
+    margin: 0 auto 2rem;
+  }
 
-	/* Menu Grid Section */
-	.menu-grid {
-		padding: 4rem 0;
-	}
+  .search-container {
+    max-width: 400px;
+    margin: 0 auto;
+  }
 
-	.menu-grid .container {
-		max-width: 1200px;
-	}
-	
-	.menu-columns {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 3rem;
-		align-items: start;
-	}
-	
-	.menu-column {
-		display: flex;
-		flex-direction: column;
-		gap: 2rem;
-	}
+  .search-input {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    font-size: 1rem;
+    border: 2px solid var(--color-border);
+    border-radius: 50px;
+    background: var(--color-bg);
+    color: var(--color-text);
+    transition: all 0.3s ease;
+    outline: none;
+  }
 
-	.category-card {
-		background-color: var(--color-bg);
-		border-radius: var(--border-radius-lg);
-		padding: 2.5rem;
-		box-shadow: var(--shadow-sm);
-		border: 1px solid var(--color-border);
-		transition: transform 0.3s ease, box-shadow 0.3s ease;
-		min-height: fit-content;
-	}
+  .search-input:focus {
+    border-color: #4caf50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    transform: translateY(-2px);
+  }
 
-	.category-card:hover {
-		transform: translateY(-5px);
-		box-shadow: var(--shadow-md);
-	}
+  .search-input::placeholder {
+    color: var(--color-text-secondary);
+  }
 
-	[data-theme="dark"] .category-card {
-		background-color: var(--color-bg-dark-offset);
-		border-color: var(--color-border-dark);
-	}
+  /* Menu Grid Section */
+  .menu-grid {
+    padding: 4rem 0;
+  }
 
-	.category-title {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-		font-size: 1.75rem;
-		font-weight: 600;
-		color: var(--color-primary);
-		margin-bottom: 1.5rem;
-		padding-bottom: 0.75rem;
-		border-bottom: 2px solid var(--color-primary-light);
-	}
+  .menu-grid .container {
+    max-width: 1200px;
+  }
 
-	.menu-items {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-	}
+  .menu-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
 
-	.menu-item {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		padding: 1rem 0;
-		border-bottom: 1px dashed var(--color-border);
-		min-height: 2.5rem;
-	}
+  .menu-column {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
 
-	.menu-item:last-child {
-		border-bottom: none;
-	}
+  .category-card {
+    background-color: var(--color-bg);
+    border-radius: var(--border-radius-lg);
+    padding: 2.5rem;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--color-border);
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+    min-height: fit-content;
+  }
 
-	.item-name {
-		font-weight: 600;
-		color: var(--color-text);
-		flex-shrink: 0;
-		margin-right: 0.5rem;
-	}
+  .category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+  }
 
-	.item-note {
-		display: block;
-		font-weight: 400;
-		font-size: 0.85rem;
-		color: var(--color-text-offset);
-		font-style: italic;
-	}
+  [data-theme='dark'] .category-card {
+    background-color: var(--color-bg-dark-offset);
+    border-color: var(--color-border-dark);
+  }
 
-	.item-dots {
-		flex-grow: 1;
-		border-bottom: 1px dotted var(--color-text-offset);
-		position: relative;
-		bottom: 4px;
-		margin: 0 0.5rem;
-	}
+  .category-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid var(--color-primary-light);
+  }
 
-	.item-price {
-		font-weight: 600;
-		color: var(--color-primary);
-		flex-shrink: 0;
-	}
-	
-	.ingredients-section {
-		margin-top: 1.5rem;
-		padding-top: 1.5rem;
-		border-top: 1px dashed var(--color-border);
-	}
-	
-	.ingredients-title {
-		font-size: 1rem;
-		color: var(--color-text);
-		margin-bottom: 1rem;
-		font-weight: 600;
-	}
-	
-	.ingredients-grid {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-	
-	.ingredient-tag {
-		display: inline-block;
-		background: linear-gradient(135deg, #e8f5e8, #f0f9f0);
-		color: #2d5a2d;
-		padding: 0.4rem 0.8rem;
-		border-radius: 20px;
-		font-size: 0.85rem;
-		font-weight: 600;
-		border: 1px solid #c8e6c9;
-		transition: all 0.2s ease;
-	}
-	
-	.ingredient-tag:hover {
-		background: linear-gradient(135deg, #c8e6c9, #e8f5e8);
-		transform: translateY(-1px);
-		box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
-	}
+  .menu-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
 
-	@media (max-width: 968px) {
-		.menu-columns {
-			grid-template-columns: 1fr;
-			gap: 2rem;
-		}
-	}
-	
-	@media (max-width: 768px) {
-		.menu-hero {
-			padding: 9rem 1rem 4rem;
-		}
-		.menu-grid {
-			padding: 2rem 0;
-		}
-		.category-card {
-			padding: 2rem;
-		}
-	}
-	
-	@media (max-width: 480px) {
-		.category-card {
-			padding: 1.5rem;
-		}
-		.menu-item {
-			flex-wrap: wrap;
-			gap: 0.5rem;
-		}
-		.item-dots {
-			display: none;
-		}
-		.item-price {
-			margin-left: auto;
-		}
-	}
+  .menu-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 1rem 0;
+    border-bottom: 1px dashed var(--color-border);
+    min-height: 2.5rem;
+  }
+
+  .menu-item:last-child {
+    border-bottom: none;
+  }
+
+  .item-name {
+    font-weight: 600;
+    color: var(--color-text);
+    flex-shrink: 0;
+    margin-right: 0.5rem;
+  }
+
+  .item-note {
+    display: block;
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--color-text-offset);
+    font-style: italic;
+  }
+
+  .item-dots {
+    flex-grow: 1;
+    border-bottom: 1px dotted var(--color-text-offset);
+    position: relative;
+    bottom: 4px;
+    margin: 0 0.5rem;
+  }
+
+  .item-price {
+    font-weight: 600;
+    color: var(--color-primary);
+    flex-shrink: 0;
+  }
+
+  .ingredients-section {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--color-border);
+  }
+
+  .ingredients-title {
+    font-size: 1rem;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .ingredients-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .ingredient-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, #e8f5e8, #f0f9f0);
+    color: #2d5a2d;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid #c8e6c9;
+    transition: all 0.2s ease;
+  }
+
+  .ingredient-tag:hover {
+    background: linear-gradient(135deg, #c8e6c9, #e8f5e8);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(76, 175, 80, 0.2);
+  }
+
+  @media (max-width: 968px) {
+    .menu-columns {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .menu-hero {
+      padding: 9rem 1rem 4rem;
+    }
+    .menu-grid {
+      padding: 2rem 0;
+    }
+    .category-card {
+      padding: 2rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .category-card {
+      padding: 1.5rem;
+    }
+    .menu-item {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .item-dots {
+      display: none;
+    }
+    .item-price {
+      margin-left: auto;
+    }
+  }
 </style>

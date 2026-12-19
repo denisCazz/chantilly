@@ -1,9 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import icon from "astro-icon";
-import sitemap from "@astrojs/sitemap";
-import compressor from "astro-compressor";
-import node from "@astrojs/node";
+import icon from 'astro-icon';
+import sitemap from '@astrojs/sitemap';
+import compressor from 'astro-compressor';
+import node from '@astrojs/node';
 
 // https://astro.build/config
 export default defineConfig({
@@ -33,8 +33,8 @@ export default defineConfig({
   integrations: [
     icon({
       include: {
-        mdi: ["*"],
-      }
+        mdi: ['*'],
+      },
     }),
     sitemap({
       filter: (page) => !/\/(comanda|cassa|staff|ordina|account)\b/.test(page),

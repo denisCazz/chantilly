@@ -1,230 +1,237 @@
-
 ---
+
 ---
 
 <header class="header">
-	<div class="header-container">
-		<nav class="nav">
-			<a href="/" class="logo">
-				<img src="/Logo.svg" alt="Bar Tabacchi Chantilly" class="logo-image" />
-			</a>
-			
-			<ul class="nav-menu" id="nav-menu">
-				<li><a href="/#home" class="nav-link">Home</a></li>
-				<li><a href="/#servizi" class="nav-link">Servizi</a></li>
-				<li><a href="/#orari" class="nav-link">Orari</a></li>
-				<li><a href="/#contatti" class="nav-link">Contatti</a></li>
-				<li><a href="/menu/" class="nav-link">Menu</a></li>
-				<li><a href="/account" class="nav-link">Area clienti</a></li>
-			</ul>
-			
-			<div class="nav-controls">
-				<button class="mobile-toggle" id="mobile-toggle" aria-label="Menu">
-					<span class="hamburger"></span>
-				</button>
-			</div>
-		</nav>
-	</div>
+  <div class="header-container">
+    <nav class="nav">
+      <a href="/" class="logo">
+        <img src="/Logo.svg" alt="Bar Tabacchi Chantilly" class="logo-image" />
+      </a>
+
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="/#home" class="nav-link">Home</a></li>
+        <li><a href="/#servizi" class="nav-link">Servizi</a></li>
+        <li><a href="/#orari" class="nav-link">Orari</a></li>
+        <li><a href="/#contatti" class="nav-link">Contatti</a></li>
+        <li><a href="/menu/" class="nav-link">Menu</a></li>
+        <li><a href="/account" class="nav-link">Area clienti</a></li>
+      </ul>
+
+      <div class="nav-controls">
+        <button class="mobile-toggle" id="mobile-toggle" aria-label="Menu">
+          <span class="hamburger"></span>
+        </button>
+      </div>
+    </nav>
+  </div>
 </header>
 
 <script>
-	// Utilizziamo la delegazione degli eventi per assicurarci che funzioni
-	document.addEventListener('click', function(e: MouseEvent) {
-		const target = e.target as HTMLElement | null;
-		// Mobile menu toggle
-		if (target?.closest('#mobile-toggle')) {
-			e.preventDefault();
-			e.stopPropagation();
-			
-			const mobileToggle = document.getElementById('mobile-toggle');
-			const navMenu = document.getElementById('nav-menu');
-			
-			if (mobileToggle && navMenu) {
-				mobileToggle.classList.toggle('active');
-				navMenu.classList.toggle('active');
-			}
-		}
-		
-		// Close mobile menu when clicking on navigation links
-		if (target?.closest('.nav-link')) {
-			const mobileToggle = document.getElementById('mobile-toggle');
-			const navMenu = document.getElementById('nav-menu');
-			
-			if (mobileToggle && navMenu) {
-				mobileToggle.classList.remove('active');
-				navMenu.classList.remove('active');
-			}
-		}
-	});
+  // Utilizziamo la delegazione degli eventi per assicurarci che funzioni
+  document.addEventListener('click', function (e: MouseEvent) {
+    const target = e.target as HTMLElement | null;
+    // Mobile menu toggle
+    if (target?.closest('#mobile-toggle')) {
+      e.preventDefault();
+      e.stopPropagation();
 
-	document.addEventListener('DOMContentLoaded', function() {
-		const navLinks = Array.from(document.querySelectorAll<HTMLElement>('.nav-link'));
-		if (!navLinks.length) return;
+      const mobileToggle = document.getElementById('mobile-toggle');
+      const navMenu = document.getElementById('nav-menu');
 
-		const header = document.querySelector<HTMLElement>('.header');
-		const navMenu = document.getElementById('nav-menu');
-		const mobileToggle = document.getElementById('mobile-toggle');
-		const currentPath = window.location.pathname;
-		const isHomePage = currentPath === '/' || currentPath === '/index.html';
+      if (mobileToggle && navMenu) {
+        mobileToggle.classList.toggle('active');
+        navMenu.classList.toggle('active');
+      }
+    }
 
-		const setActiveLink = (predicate: (link: HTMLElement) => boolean) => {
-			navLinks.forEach((link) => {
-				const shouldActivate = predicate(link);
-				link.classList.toggle('active', Boolean(shouldActivate));
-			});
-		};
+    // Close mobile menu when clicking on navigation links
+    if (target?.closest('.nav-link')) {
+      const mobileToggle = document.getElementById('mobile-toggle');
+      const navMenu = document.getElementById('nav-menu');
 
-		const setActiveByHref = (href: string) => setActiveLink((link) => link.getAttribute('href') === href);
-		const setActiveBySection = (sectionId: string) => setActiveLink((link) => link.dataset.sectionId === sectionId);
+      if (mobileToggle && navMenu) {
+        mobileToggle.classList.remove('active');
+        navMenu.classList.remove('active');
+      }
+    }
+  });
 
-		if (currentPath.startsWith('/menu')) {
-			setActiveByHref('/menu/');
-		}
+  document.addEventListener('DOMContentLoaded', function () {
+    const navLinks = Array.from(document.querySelectorAll<HTMLElement>('.nav-link'));
+    if (!navLinks.length) return;
 
-		const anchorLinks = navLinks.filter((link) => {
-			const href = link.getAttribute('href');
-			return href && href.startsWith('/#');
-		});
+    const header = document.querySelector<HTMLElement>('.header');
+    const navMenu = document.getElementById('nav-menu');
+    const mobileToggle = document.getElementById('mobile-toggle');
+    const currentPath = window.location.pathname;
+    const isHomePage = currentPath === '/' || currentPath === '/index.html';
 
-		const sectionsById = new Map<string, HTMLElement>();
-		const sectionElements = anchorLinks
-			.map((link) => {
-				const href = link.getAttribute('href');
-				if (!href) return null;
-				const sectionId = href.slice(2);
-				link.dataset.sectionId = sectionId;
-				const element = document.getElementById(sectionId);
-				if (element) {
-					sectionsById.set(sectionId, element);
-				}
-				return element;
-			})
-			.filter((el): el is HTMLElement => el !== null);
+    const setActiveLink = (predicate: (link: HTMLElement) => boolean) => {
+      navLinks.forEach((link) => {
+        const shouldActivate = predicate(link);
+        link.classList.toggle('active', Boolean(shouldActivate));
+      });
+    };
 
-		const enableScrollTracking = isHomePage && sectionElements.length > 0;
+    const setActiveByHref = (href: string) =>
+      setActiveLink((link) => link.getAttribute('href') === href);
+    const setActiveBySection = (sectionId: string) =>
+      setActiveLink((link) => link.dataset.sectionId === sectionId);
 
-		const getHeaderOffset = () => {
-			const height = header?.offsetHeight ?? 70;
-			return height + 8;
-		};
+    if (currentPath.startsWith('/menu')) {
+      setActiveByHref('/menu/');
+    }
 
-		const highlightByScrollPosition = () => {
-			if (!sectionElements.length) return;
-			const offset = getHeaderOffset();
-			const scrollPosition = window.scrollY + offset;
-			let activeId = sectionElements[0].id;
-			for (const section of sectionElements) {
-				if (section.offsetTop <= scrollPosition) {
-					activeId = section.id;
-				} else {
-					break;
-				}
-			}
-			setActiveBySection(activeId);
-		};
+    const anchorLinks = navLinks.filter((link) => {
+      const href = link.getAttribute('href');
+      return href && href.startsWith('/#');
+    });
 
-		if (!enableScrollTracking && !currentPath.startsWith('/menu')) {
-			setActiveBySection('home');
-		}
+    const sectionsById = new Map<string, HTMLElement>();
+    const sectionElements = anchorLinks
+      .map((link) => {
+        const href = link.getAttribute('href');
+        if (!href) return null;
+        const sectionId = href.slice(2);
+        link.dataset.sectionId = sectionId;
+        const element = document.getElementById(sectionId);
+        if (element) {
+          sectionsById.set(sectionId, element);
+        }
+        return element;
+      })
+      .filter((el): el is HTMLElement => el !== null);
 
-		const visibleSections = new Map();
-		let scrollRaf: number | null = null;
+    const enableScrollTracking = isHomePage && sectionElements.length > 0;
 
-		const updateFromVisibleSections = () => {
-			if (visibleSections.size) {
-				const sorted = Array.from(visibleSections.values()).sort((a, b) => a.docTop - b.docTop);
-				setActiveBySection(sorted[0]?.id ?? 'home');
-			} else {
-				highlightByScrollPosition();
-			}
-		};
+    const getHeaderOffset = () => {
+      const height = header?.offsetHeight ?? 70;
+      return height + 8;
+    };
 
-		if (enableScrollTracking) {
-			highlightByScrollPosition();
+    const highlightByScrollPosition = () => {
+      if (!sectionElements.length) return;
+      const offset = getHeaderOffset();
+      const scrollPosition = window.scrollY + offset;
+      let activeId = sectionElements[0].id;
+      for (const section of sectionElements) {
+        if (section.offsetTop <= scrollPosition) {
+          activeId = section.id;
+        } else {
+          break;
+        }
+      }
+      setActiveBySection(activeId);
+    };
 
-			const observer = new IntersectionObserver((entries) => {
-				entries.forEach((entry) => {
-					const sectionId = entry.target.id;
-					if (!sectionId) return;
-					if (entry.isIntersecting) {
-						visibleSections.set(sectionId, {
-							id: sectionId,
-							docTop: entry.target.getBoundingClientRect().top + window.scrollY
-						});
-					} else {
-						visibleSections.delete(sectionId);
-					}
-				});
-				updateFromVisibleSections();
-			}, {
-				rootMargin: '-45% 0px -45% 0px',
-				threshold: [0.2, 0.4, 0.6]
-			});
+    if (!enableScrollTracking && !currentPath.startsWith('/menu')) {
+      setActiveBySection('home');
+    }
 
-			sectionElements.forEach((section) => observer.observe(section));
+    const visibleSections = new Map();
+    let scrollRaf: number | null = null;
 
-			const scheduleFallbackUpdate = () => {
-				if (visibleSections.size) return;
-				if (scrollRaf !== null) return;
-				scrollRaf = requestAnimationFrame(() => {
-					scrollRaf = null;
-					highlightByScrollPosition();
-				});
-			};
+    const updateFromVisibleSections = () => {
+      if (visibleSections.size) {
+        const sorted = Array.from(visibleSections.values()).sort((a, b) => a.docTop - b.docTop);
+        setActiveBySection(sorted[0]?.id ?? 'home');
+      } else {
+        highlightByScrollPosition();
+      }
+    };
 
-			window.addEventListener('scroll', scheduleFallbackUpdate, { passive: true });
-			window.addEventListener('resize', () => {
-				visibleSections.clear();
-				highlightByScrollPosition();
-			});
+    if (enableScrollTracking) {
+      highlightByScrollPosition();
 
-			const applyHash = (hash: string) => {
-				const sectionId = hash.replace('#', '');
-				if (!sectionId) {
-					highlightByScrollPosition();
-					return;
-				}
-				if (sectionsById.has(sectionId)) {
-					setActiveBySection(sectionId);
-				}
-			};
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const sectionId = entry.target.id;
+            if (!sectionId) return;
+            if (entry.isIntersecting) {
+              visibleSections.set(sectionId, {
+                id: sectionId,
+                docTop: entry.target.getBoundingClientRect().top + window.scrollY,
+              });
+            } else {
+              visibleSections.delete(sectionId);
+            }
+          });
+          updateFromVisibleSections();
+        },
+        {
+          rootMargin: '-45% 0px -45% 0px',
+          threshold: [0.2, 0.4, 0.6],
+        }
+      );
 
-			applyHash(window.location.hash);
+      sectionElements.forEach((section) => observer.observe(section));
 
-			window.addEventListener('hashchange', () => {
-				applyHash(window.location.hash);
-			});
-		}
+      const scheduleFallbackUpdate = () => {
+        if (visibleSections.size) return;
+        if (scrollRaf !== null) return;
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = null;
+          highlightByScrollPosition();
+        });
+      };
 
-		anchorLinks.forEach((link) => {
-			link.addEventListener('click', (event) => {
-				const href = link.getAttribute('href');
-				if (!href) return;
-				const sectionId = link.dataset.sectionId;
-				if (!sectionId) return;
+      window.addEventListener('scroll', scheduleFallbackUpdate, { passive: true });
+      window.addEventListener('resize', () => {
+        visibleSections.clear();
+        highlightByScrollPosition();
+      });
 
-				const currentlyHomePage = window.location.pathname === '/' || window.location.pathname === '/index.html';
-				if (!currentlyHomePage) {
-					window.location.href = href;
-					return;
-				}
+      const applyHash = (hash: string) => {
+        const sectionId = hash.replace('#', '');
+        if (!sectionId) {
+          highlightByScrollPosition();
+          return;
+        }
+        if (sectionsById.has(sectionId)) {
+          setActiveBySection(sectionId);
+        }
+      };
 
-				const targetSection = sectionsById.get(sectionId);
-				if (!targetSection) return;
+      applyHash(window.location.hash);
 
-				event.preventDefault();
-				const targetPosition = targetSection.getBoundingClientRect().top + window.scrollY - getHeaderOffset();
-				setActiveBySection(sectionId);
-				window.scrollTo({
-					top: targetPosition,
-					behavior: 'smooth'
-				});
+      window.addEventListener('hashchange', () => {
+        applyHash(window.location.hash);
+      });
+    }
 
-				if (mobileToggle && navMenu) {
-					mobileToggle.classList.remove('active');
-					navMenu.classList.remove('active');
-				}
-			});
-		});
-	});
+    anchorLinks.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const href = link.getAttribute('href');
+        if (!href) return;
+        const sectionId = link.dataset.sectionId;
+        if (!sectionId) return;
+
+        const currentlyHomePage =
+          window.location.pathname === '/' || window.location.pathname === '/index.html';
+        if (!currentlyHomePage) {
+          window.location.href = href;
+          return;
+        }
+
+        const targetSection = sectionsById.get(sectionId);
+        if (!targetSection) return;
+
+        event.preventDefault();
+        const targetPosition =
+          targetSection.getBoundingClientRect().top + window.scrollY - getHeaderOffset();
+        setActiveBySection(sectionId);
+        window.scrollTo({
+          top: targetPosition,
+          behavior: 'smooth',
+        });
+
+        if (mobileToggle && navMenu) {
+          mobileToggle.classList.remove('active');
+          navMenu.classList.remove('active');
+        }
+      });
+    });
+  });
 </script>

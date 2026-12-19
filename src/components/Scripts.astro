@@ -1,21 +1,22 @@
 ---
+
 ---
 
 <script>
-const scheduleNonCriticalWork = (callback: () => void) => {
-  if ('requestIdleCallback' in window) {
-    window.requestIdleCallback(callback, { timeout: 2000 });
-  } else {
-    setTimeout(callback, 180);
-  }
-};
+  const scheduleNonCriticalWork = (callback: () => void) => {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(callback, { timeout: 2000 });
+    } else {
+      setTimeout(callback, 180);
+    }
+  };
 
-const initEnhancements = () => {
-  const body = document.body;
-  if (!body) return;
+  const initEnhancements = () => {
+    const body = document.body;
+    if (!body) return;
 
-  const scrollToTopBtn = document.createElement('button');
-  scrollToTopBtn.innerHTML = `
+    const scrollToTopBtn = document.createElement('button');
+    scrollToTopBtn.innerHTML = `
     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
       <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
       <path d="M12 5l0 14"/>
@@ -23,9 +24,9 @@ const initEnhancements = () => {
       <path d="M6 11l6 -6"/>
     </svg>
   `;
-  scrollToTopBtn.className = 'scroll-to-top';
-  scrollToTopBtn.setAttribute('aria-label', 'Torna in cima');
-  scrollToTopBtn.style.cssText = `
+    scrollToTopBtn.className = 'scroll-to-top';
+    scrollToTopBtn.setAttribute('aria-label', 'Torna in cima');
+    scrollToTopBtn.style.cssText = `
     position: fixed;
     bottom: 2rem;
     right: 2rem;
@@ -47,123 +48,126 @@ const initEnhancements = () => {
     justify-content: center;
   `;
 
-  body.appendChild(scrollToTopBtn);
+    body.appendChild(scrollToTopBtn);
 
-  const updateScrollButtonVisibility = () => {
-    if (window.scrollY > 300) {
-      scrollToTopBtn.style.opacity = '1';
-      scrollToTopBtn.style.visibility = 'visible';
-    } else {
-      scrollToTopBtn.style.opacity = '0';
-      scrollToTopBtn.style.visibility = 'hidden';
-    }
-  };
+    const updateScrollButtonVisibility = () => {
+      if (window.scrollY > 300) {
+        scrollToTopBtn.style.opacity = '1';
+        scrollToTopBtn.style.visibility = 'visible';
+      } else {
+        scrollToTopBtn.style.opacity = '0';
+        scrollToTopBtn.style.visibility = 'hidden';
+      }
+    };
 
-  window.addEventListener('scroll', updateScrollButtonVisibility, { passive: true });
+    window.addEventListener('scroll', updateScrollButtonVisibility, { passive: true });
 
-  scrollToTopBtn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+    scrollToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 
-  scrollToTopBtn.addEventListener('mouseenter', () => {
-    scrollToTopBtn.style.background = 'linear-gradient(135deg, #c19c2f, var(--color-secondary))';
-    scrollToTopBtn.style.transform = 'translateY(-4px) scale(1.05)';
-    scrollToTopBtn.style.boxShadow = '0 12px 32px rgba(212, 175, 55, 0.6)';
-  });
+    scrollToTopBtn.addEventListener('mouseenter', () => {
+      scrollToTopBtn.style.background = 'linear-gradient(135deg, #c19c2f, var(--color-secondary))';
+      scrollToTopBtn.style.transform = 'translateY(-4px) scale(1.05)';
+      scrollToTopBtn.style.boxShadow = '0 12px 32px rgba(212, 175, 55, 0.6)';
+    });
 
-  scrollToTopBtn.addEventListener('mouseleave', () => {
-    scrollToTopBtn.style.background = 'linear-gradient(135deg, var(--color-secondary), #c19c2f)';
-    scrollToTopBtn.style.transform = 'translateY(0) scale(1)';
-    scrollToTopBtn.style.boxShadow = '0 8px 24px rgba(212, 175, 55, 0.4)';
-  });
+    scrollToTopBtn.addEventListener('mouseleave', () => {
+      scrollToTopBtn.style.background = 'linear-gradient(135deg, var(--color-secondary), #c19c2f)';
+      scrollToTopBtn.style.transform = 'translateY(0) scale(1)';
+      scrollToTopBtn.style.boxShadow = '0 8px 24px rgba(212, 175, 55, 0.4)';
+    });
 
-  const observerOptions = {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
-  };
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px',
+    };
 
-  const observer = 'IntersectionObserver' in window
-    ? new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.target instanceof HTMLElement) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-          }
+    const observer =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+              }
+            });
+          }, observerOptions)
+        : null;
+
+    const animatedElements = document.querySelectorAll(
+      '.service-card, .review-card, .info-item, .feature'
+    );
+
+    animatedElements.forEach((node) => {
+      if (!(node instanceof HTMLElement)) return;
+      node.style.opacity = '0';
+      node.style.transform = 'translateY(30px)';
+      node.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      if (observer) {
+        observer.observe(node);
+      } else {
+        requestAnimationFrame(() => {
+          node.style.opacity = '1';
+          node.style.transform = 'translateY(0)';
         });
-      }, observerOptions)
-    : null;
+      }
+    });
 
-  const animatedElements = document.querySelectorAll('.service-card, .review-card, .info-item, .feature');
+    updateScrollButtonVisibility();
+  };
 
-  animatedElements.forEach((node) => {
-    if (!(node instanceof HTMLElement)) return;
-    node.style.opacity = '0';
-    node.style.transform = 'translateY(30px)';
-    node.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-    if (observer) {
-      observer.observe(node);
-    } else {
-      requestAnimationFrame(() => {
-        node.style.opacity = '1';
-        node.style.transform = 'translateY(0)';
-      });
-    }
+  const kickoffEnhancements = () => {
+    scheduleNonCriticalWork(initEnhancements);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', kickoffEnhancements, { once: true });
+  } else {
+    kickoffEnhancements();
+  }
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    const navMenu = document.getElementById('nav-menu');
+    const mobileToggle = document.getElementById('mobile-toggle');
+    if (navMenu) navMenu.classList.remove('active');
+    if (mobileToggle) mobileToggle.classList.remove('active');
   });
 
-  updateScrollButtonVisibility();
-};
+  if (window.matchMedia && window.matchMedia('(prefers-contrast: high)').matches) {
+    document.documentElement.classList.add('high-contrast');
+  }
 
-const kickoffEnhancements = () => {
-  scheduleNonCriticalWork(initEnhancements);
-};
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', kickoffEnhancements, { once: true });
-} else {
-  kickoffEnhancements();
-}
-
-document.addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return;
-  const navMenu = document.getElementById('nav-menu');
-  const mobileToggle = document.getElementById('mobile-toggle');
-  if (navMenu) navMenu.classList.remove('active');
-  if (mobileToggle) mobileToggle.classList.remove('active');
-});
-
-if (window.matchMedia && window.matchMedia('(prefers-contrast: high)').matches) {
-  document.documentElement.classList.add('high-contrast');
-}
-
-if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.documentElement.classList.add('reduced-motion');
-}
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('reduced-motion');
+  }
 </script>
 
 <style>
-.high-contrast {
-  --color-primary: #000000 !important;
-  --color-text: #000000 !important;
-  --color-white: #ffffff !important;
-  --shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
-}
+  .high-contrast {
+    --color-primary: #000000 !important;
+    --color-text: #000000 !important;
+    --color-white: #ffffff !important;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+  }
 
-.reduced-motion * {
-  animation-duration: 0.01ms !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.01ms !important;
-  scroll-behavior: auto !important;
-}
+  .reduced-motion * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 
-*:focus-visible {
-  outline: 2px solid #1a1a1a;
-  outline-offset: 2px;
-  border-radius: 4px;
-}
+  *:focus-visible {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #1a1a1a;
-  outline-offset: 2px;
-}
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 2px;
+  }
 </style>
